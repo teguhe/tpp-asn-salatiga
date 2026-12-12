@@ -125,6 +125,22 @@ Verifikasi cepat: `curl http://127.0.0.1:8000/healthz` dan
 `curl http://127.0.0.1:8000/api/v1/dashboard/summary?periode=2026-12`
 (mode mock langsung menjadi Super Admin).
 
+### Verifikasi Cetak F4 (lokal)
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m pip install playwright pypdf
+.\.venv\Scripts\python -m playwright install chromium
+
+.\.venv\Scripts\python -m scripts.verify_print --out artifacts/print-preview
+```
+
+Perintah di atas merender **Lampiran B.1–B.6, C.1, Bukti Penetapan, dan Disiplin
+Kinerja** menjadi PDF, lalu memverifikasi ukuran F4 (330×215 mm landscape /
+215×330 mm portrait) + kata kunci teks. Output HTML/PDF tersimpan di
+`backend/artifacts/print-preview/`. Pada produksi (Docker) PDF dirender memakai
+**WeasyPrint** lewat endpoint export.
+
 ---
 
 ## Alur Kerja Git

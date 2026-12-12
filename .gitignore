@@ -55,8 +55,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # --- Backup / dump database (hasil enkripsi backup) ---
-backups/
-*.sql
+backups/*.sql
 *.sql.gz
 *.dump
 *.zip.enc
@@ -84,3 +83,6 @@ Desktop.ini
 .cache/
 .temp/
 tmp/
+
+# --- Artefak verifikasi cetak (HTML/PDF lokal) ---
+backend/artifacts/
