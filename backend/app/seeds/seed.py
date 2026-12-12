@@ -82,7 +82,7 @@ async def apply_plan(plan: SeedPlan) -> None:
     """Tulis rencana ke database dalam satu transaksi (idempotent)."""
     from sqlalchemy import delete
 
-    from app.core.database import SessionLocal
+    from app.core.database import get_session_factory
     from app.models.system import (
         CalculationParameter,
         MasterOpd,
@@ -91,7 +91,9 @@ async def apply_plan(plan: SeedPlan) -> None:
         SystemSetting,
     )
 
-    async with SessionLocal() as session:
+    session_factory = get_session_factory()
+
+    async with session_factory() as session:
         try:
             if plan.system_settings:
                 keys = [setting.key for setting in plan.system_settings]  # type: ignore[attr-defined]

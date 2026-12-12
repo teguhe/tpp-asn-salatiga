@@ -6,7 +6,7 @@ Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja
 
 > **Status:** **Phase 1–3 selesai + progres Phase 4** — monorepo, Docker Compose, design system *Salatiga Civic Ledger*, komponen grid high-density, App Shell 7 fitur wajib, i18n, stylesheet cetak F4, **skema database + migrasi Alembic**, **backend keamanan** (Firebase/Google, RBAC 5 role, guard, audit trail, setting, API Key, backup terenkripsi), serta **Master Besaran TPP bulanan** (backend API + form frontend) dan **template Excel `master_tpp_tariffs`**. Lanjut Phase 4 (PTKP Hard-Lock, Calculation Engine, Penetapan Pencairan, PDF F4) sesuai [`tasks.md`](tasks.md).
 >
-> **Verifikasi terkini:** backend **341 test lulus** + `ruff` 0 error; frontend **37 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses. CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+> **Verifikasi terkini:** backend **344 test lulus** + `ruff` 0 error; frontend **37 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses. PostgreSQL 16.16 lokal: migrasi + seed + smoke API **lulus**. CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 >
 > ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** sudah di-seed (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json).
 >
@@ -85,6 +85,45 @@ tpp-asn-salatiga/
 - Python 3.12+
 - Docker & Docker Compose
 - Akses ke database PostgreSQL 16 eksternal
+
+---
+
+## PostgreSQL Lokal (Windows, Tanpa Admin)
+
+Bila tidak ingin memasang PostgreSQL sebagai service (butuh Administrator),
+gunakan **binari portable** + skrip repo:
+
+```powershell
+# 1. Siapkan binari PostgreSQL 16 Windows x64 -> D:\Project\tools\pgsql16\pgsql
+#    (ZIP EDB, atau ekstrak jar Maven io.zonky.test.postgres embedded-postgres-binaries-windows-amd64)
+
+# 2. Driver Python di venv backend (sekali saja)
+cd backend
+.\.venv\Scripts\python -m pip install asyncpg pg8000 uvicorn
+
+# 3. Inisialisasi data directory & jalankan server (port 5432, lokal saja)
+pwsh -File ..\scripts\local-postgres.ps1 -Action init
+pwsh -File ..\scripts\local-postgres.ps1 -Action start
+
+# 4. Siapkan .env di root repo (lihat .env.example) lalu sesuaikan:
+#    DATABASE_URL=postgresql+asyncpg://tpp_app:tpp_dev_password@127.0.0.1:5432/tpp_asn_salatiga
+#    FIREBASE_MOCK_MODE=true
+
+# 5. Migrasi + seed data regulasi & contoh OPD
+.\.venv\Scripts\python -m alembic upgrade head
+.\.venv\Scripts\python -m app.seeds.seed --with-ter --with-sample-opd
+
+# 6. Jalankan API
+.\.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+Hentikan server: `pwsh -File scripts\local-postgres.ps1 -Action stop`
+(atau `-Action status` untuk cek status). Kredensial default dev:
+`postgres/postgres_dev_password` (superuser) dan `tpp_app/tpp_dev_password` (aplikasi).
+
+Verifikasi cepat: `curl http://127.0.0.1:8000/healthz` dan
+`curl http://127.0.0.1:8000/api/v1/dashboard/summary?periode=2026-12`
+(mode mock langsung menjadi Super Admin).
 
 ---
 
