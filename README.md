@@ -141,6 +141,25 @@ Kinerja** menjadi PDF, lalu memverifikasi ukuran F4 (330×215 mm landscape /
 `backend/artifacts/print-preview/`. Pada produksi (Docker) PDF dirender memakai
 **WeasyPrint** lewat endpoint export.
 
+### Smoke Test UI (End-to-End)
+
+```powershell
+# 1) Seed data demo (2 ASN) + Generate + Proses Hitung
+cd backend
+.\.venv\Scripts\python -m scripts.seed_demo_data --periode 2026-12 --unit DINKES --reset
+
+# 2) Jalankan backend & frontend (masing-masing di terminal sendiri)
+.\.venv\Scripts\python -m uvicorn app.main:app --reload
+cd ..\frontend ; npm run dev
+
+# 3) Playwright: buka halaman, asersi teks, simpan screenshot
+cd ..\backend
+.\.venv\Scripts\python -m scripts.ui_smoke --out artifacts/ui-preview
+```
+
+Smoke test memeriksa **Dashboard, daftar Pengajuan, detail Pengajuan (input & total),
+Monitoring, dan PTKP**, lalu menyimpan screenshot di `backend/artifacts/ui-preview/`.
+
 ---
 
 ## Alur Kerja Git
