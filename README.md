@@ -4,7 +4,7 @@ Aplikasi web enterprise untuk **menghitung, memverifikasi, menetapkan pencairan,
 
 Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja (DK 30%), Jasa Pelayanan BLUD, Zakat, PPh 21 (TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17, PPh 21 Final, dan PPh 21 DTP), Iuran BPJS Kesehatan (1% PPU dan 4% APBD), serta layanan **Outbound REST API** berbasis data pencairan resmi yang telah ditetapkan oleh Admin OPD.
 
-> **Status:** **Phase 1–6 SELESAI** — monorepo FastAPI + React, Docker Compose (PostgreSQL eksternal), design system *Salatiga Civic Ledger*, App Shell 7 fitur wajib, i18n ID/EN, stylesheet cetak F4, migrasi Alembic berantai, RBAC 5 role + guard backend, Calculation Engine (PRK/DK, TER PP 58/2023, Pasal 17, PPh Final, BPJS, THR/Gaji-13), Generate/Hitung/Lock pengajuan, Penetapan Pencairan + Outbound REST API, PDF F4 (WeasyPrint), backup terenkripsi, audit trail, serta **Master Besaran TPP tiga form terpisah** (Struktural/Fungsional/Pelaksana) dengan import `.xlsx`/`.csv`.
+> **Status:** **Phase 1–6 SELESAI** — monorepo FastAPI + React, Docker Compose (PostgreSQL eksternal), design system *Salatiga Civic Ledger*, App Shell 7 fitur wajib, i18n ID/EN, stylesheet cetak F4, migrasi Alembic berantai, RBAC 5 role + guard backend, Calculation Engine (PRK/DK, TER PP 58/2023, Pasal 17, PPh Final, BPJS, THR/Gaji-13), Generate/Hitung/Lock pengajuan, Penetapan Pencairan + Outbound REST API, PDF F4 (WeasyPrint di produksi + fallback Chromium/Playwright di lokal), backup terenkripsi, audit trail, serta **Master Besaran TPP tiga form terpisah** (Struktural/Fungsional/Pelaksana) dengan import `.xlsx`/`.csv`.
 >
 > **Verifikasi terkini (2026-12-13):** backend **365 unit test + 19 test integrasi PostgreSQL** lulus, `ruff` 0 error; frontend **42 test**, `tsc --noEmit` 0 error, `vite build` sukses. **Docker Compose `up --build` terverifikasi** (backend + frontend healthy, Nginx proxy, PostgreSQL eksternal, WeasyPrint PDF F4 330×215 mm). **Dry-run go-live 11/11 PASS**. **Import data sumber `sample_besaran.csv`: 593 baris struktural + 593 `master_unit`, 0 error.** CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 >
@@ -33,7 +33,7 @@ Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy 2.0 (Async), Alembic, Pydantic v2 |
 | **Database** | PostgreSQL 16 (eksternal, non-Docker) |
 | **Autentikasi** | Google Sign-In + Firebase Authentication (`firebase-admin`) |
-| **Import/Export & Cetak** | `openpyxl`, PDF server (WeasyPrint), `@media print` F4 (215mm × 330mm) |
+| **Import/Export & Cetak** | `openpyxl`, PDF server (**WeasyPrint** produksi / **Chromium Playwright** fallback lokal, `PDF_RENDERER=auto`), `@media print` F4 (215mm × 330mm) |
 | **Enkripsi Backup** | `cryptography` (AES-256-GCM) |
 | **Deployment** | Docker & Docker Compose pada VPS AlmaLinux |
 
@@ -197,8 +197,12 @@ cd backend
 Perintah di atas merender **Lampiran B.1–B.6, C.1, Bukti Penetapan, dan Disiplin
 Kinerja** menjadi PDF, lalu memverifikasi ukuran F4 (330×215 mm landscape /
 215×330 mm portrait) + kata kunci teks. Output HTML/PDF tersimpan di
-`backend/artifacts/print-preview/`. Pada produksi (Docker) PDF dirender memakai
-**WeasyPrint** lewat endpoint export.
+`backend/artifacts/print-preview/`.
+
+Endpoint export PDF (`?format=pdf`) memilih mesin otomatis (`PDF_RENDERER=auto`):
+**WeasyPrint** bila pustaka GTK tersedia (image Docker produksi), jika tidak
+**fallback Chromium/Playwright** — instal sekali dengan
+`python -m playwright install chromium`. Pratinjau tanpa PDF: `?format=html`.
 
 ### Smoke Test UI (End-to-End)
 

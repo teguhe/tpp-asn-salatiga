@@ -13,12 +13,16 @@ Desain:
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal
 from html import escape
+from importlib.util import find_spec
 from typing import Any
 
+from app.core.config import settings
 from app.core.exceptions import ServiceUnavailableError
 
 logger = logging.getLogger(__name__)
@@ -475,19 +479,158 @@ def _decimal(value: Any) -> Decimal:
 
 
 # ======================================================================
-# Render PDF (WeasyPrint, lazy import)
+# Render PDF: WeasyPrint (produksi) dengan fallback Chromium (lokal)
 # ======================================================================
-def render_pdf(html: str) -> bytes:
-    """Render HTML menjadi PDF F4 via WeasyPrint (dependency produksi)."""
+_ENGINE_LOCK = threading.Lock()
+_ACTIVE_ENGINE: str | None = None
+PDF_RENDER_TIMEOUT_SECONDS = 120
+
+
+def reset_pdf_engine_cache() -> None:
+    """Kosongkan cache deteksi mesin PDF (dipakai test)."""
+    global _ACTIVE_ENGINE  # noqa: PLW0603
+
+    with _ENGINE_LOCK:
+        _ACTIVE_ENGINE = None
+
+
+def _weasyprint_available() -> bool:
+    """True bila WeasyPrint beserta pustaka sistem (pango/cairo) tersedia."""
     try:
-        from weasyprint import HTML  # noqa: PLC0415
-    except ImportError as exc:  # pragma: no cover - hanya di produksi
-        raise ServiceUnavailableError(
-            "Mesin PDF (WeasyPrint) belum terpasang pada environment ini. "
-            "Gunakan endpoint `?format=html` untuk pratinjau cetak.",
-        ) from exc
+        import weasyprint  # noqa: F401, PLC0415
+    except (ImportError, OSError):
+        return False
+
+    return True
+
+
+def _chromium_available() -> bool:
+    """True bila Playwright Python tersedia (Chromium dipakai untuk fallback)."""
+    return find_spec("playwright") is not None
+
+
+def _detect_engine() -> str:
+    """Pilih mesin PDF: WeasyPrint diutamakan, fallback Chromium."""
+    global _ACTIVE_ENGINE  # noqa: PLW0603
+
+    with _ENGINE_LOCK:
+        if _ACTIVE_ENGINE is not None:
+            return _ACTIVE_ENGINE
+
+        if _weasyprint_available():
+            _ACTIVE_ENGINE = "weasyprint"
+        elif _chromium_available():
+            _ACTIVE_ENGINE = "chromium"
+            logger.warning(
+                "WeasyPrint tidak tersedia; mesin PDF memakai Chromium (Playwright).",
+            )
+        else:
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE)
+
+        return _ACTIVE_ENGINE
+
+
+def _render_pdf_weasyprint(html: str) -> bytes:
+    """Render HTML → PDF via WeasyPrint."""
+    from weasyprint import HTML  # noqa: PLC0415
 
     return HTML(string=html).write_pdf()
+
+
+def _render_pdf_chromium(html: str) -> bytes:
+    """Render HTML → PDF via Chromium headless (Playwright).
+
+    Catatan: memakai Sync API Playwright sehingga harus dijalankan pada
+    thread terpisah dari event loop asyncio FastAPI.
+    """
+    from playwright.sync_api import sync_playwright  # noqa: PLC0415
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+
+        try:
+            page = browser.new_page()
+            page.set_content(html, wait_until="load")
+            page.emulate_media(media="print")
+
+            # `prefer_css_page_size` menghormati `@page { size: 330mm 215mm }`
+            # (F4) pada stylesheet laporan.
+            return page.pdf(print_background=True, prefer_css_page_size=True)
+        finally:
+            browser.close()
+
+
+def _render_pdf_chromium_threaded(html: str) -> bytes:
+    """Jalankan render Chromium di thread terpisah (aman dari event loop)."""
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        future = executor.submit(_render_pdf_chromium, html)
+
+        return future.result(timeout=PDF_RENDER_TIMEOUT_SECONDS)
+
+
+_PDF_UNAVAILABLE_MESSAGE = (
+    "Mesin PDF (WeasyPrint/Chromium) belum terpasang pada environment ini. "
+    "Gunakan endpoint `?format=html` untuk pratinjau cetak."
+)
+
+
+def render_pdf(html: str) -> bytes:
+    """Render HTML menjadi PDF F4.
+
+    Urutan mesin:
+    1. `PDF_RENDERER=weasyprint` → paksa WeasyPrint (produksi Docker).
+    2. `PDF_RENDERER=chromium` → paksa Chromium/Playwright.
+    3. `PDF_RENDERER=auto` (default) → WeasyPrint bila tersedia, jika tidak
+       fallback Chromium/Playwright, sehingga cetak PDF tetap bisa dipakai
+       di pengembangan Windows tanpa pustaka GTK.
+    """
+    configured = str(settings.pdf_renderer or "auto").lower()
+
+    if configured == "weasyprint":
+        try:
+            return _render_pdf_weasyprint(html)
+        except (ImportError, OSError) as exc:  # pragma: no cover - environment
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE) from exc
+
+    if configured == "chromium":
+        if not _chromium_available():
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE)
+
+        try:
+            return _render_pdf_chromium_threaded(html)
+        except Exception as exc:  # noqa: BLE001 - pesan ramah ke pengguna
+            logger.error("Render PDF Chromium gagal: %s", exc)
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE) from exc
+
+    engine = _detect_engine()
+
+    if engine == "weasyprint":
+        try:
+            return _render_pdf_weasyprint(html)
+        except (ImportError, OSError) as exc:
+            logger.warning(
+                "WeasyPrint gagal dipakai (%s); beralih ke Chromium.",
+                exc,
+            )
+
+            global _ACTIVE_ENGINE  # noqa: PLW0603
+
+            with _ENGINE_LOCK:
+                _ACTIVE_ENGINE = "chromium"
+
+            engine = "chromium"
+
+    if engine == "chromium":
+        if not _chromium_available():
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE)
+
+        try:
+            return _render_pdf_chromium_threaded(html)
+        except Exception as exc:  # noqa: BLE001 - pesan ramah ke pengguna
+            logger.error("Render PDF Chromium gagal: %s", exc)
+            raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE) from exc
+
+    raise ServiceUnavailableError(_PDF_UNAVAILABLE_MESSAGE)
 
 
 def pdf_response_headers(filename: str) -> dict[str, str]:

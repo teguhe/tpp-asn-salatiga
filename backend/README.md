@@ -233,10 +233,10 @@ draft `pengajuan_detail`). Setiap panggilan dicatat ke `api_access_logs`.
 
 ## Cetak & Export (Phase 4.7)
 
-- `report_renderer.py` — HTML print-ready F4 (`@page` 330×215mm landscape / 215×330mm portrait) + render PDF via **WeasyPrint**.
+- `report_renderer.py` — HTML print-ready F4 (`@page` 330×215mm landscape / 215×330mm portrait) + render PDF via **WeasyPrint** (produksi) atau **Chromium/Playwright** (fallback lokal).
 - `excel_export.py` — workbook `.xlsx` (pemindahbukuan bank, TPP bruto, disiplin kinerja) dengan format angka `#,##0.00`.
 - Lampiran: **B.1–B.6** (per pengajuan OPD), **C.1** (Master Khusus PPh Final), **Bukti Penetapan Pencairan**, **Export Disiplin**.
-- WeasyPrint memerlukan pustaka sistem (`libpango`, `libcairo`, `libharfbuzz`, `libgdk-pixbuf`) — sudah dipasang pada `docker/Dockerfile.backend`. Untuk pratinjau tanpa PDF gunakan `?format=html`.
+- **Mesin PDF** dipilih otomatis (`PDF_RENDERER=auto`): **WeasyPrint** bila pustaka sistem (`libpango`, `libcairo`, `libharfbuzz`, `libgdk-pixbuf`) tersedia (image Docker produksi), jika tidak **fallback Chromium/Playwright** sehingga cetak PDF F4 tetap berfungsi pada pengembangan Windows tanpa GTK. Paksa mesin lewat `PDF_RENDERER=weasyprint|chromium`; `?format=html` tetap tersedia untuk pratinjau.
 
 ## Keamanan
 

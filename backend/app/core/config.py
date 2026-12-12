@@ -82,6 +82,12 @@ class Settings(BaseSettings):
     pg_dump_path: str = "pg_dump"
     pg_restore_path: str = "pg_restore"
 
+    # --- Mesin PDF (cetak F4) ---
+    # auto      : WeasyPrint bila tersedia, jika tidak fallback Chromium (Playwright)
+    # weasyprint: paksa WeasyPrint (produksi Docker)
+    # chromium  : paksa Chromium/Playwright (pengembangan Windows tanpa GTK)
+    pdf_renderer: Literal["auto", "weasyprint", "chromium"] = "auto"
+
     # --- Default setting aplikasi ---
     max_period_default: str = "2027-12"
     maintenance_mode_default: bool = False
