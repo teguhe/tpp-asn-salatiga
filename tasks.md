@@ -160,7 +160,7 @@
   - Tab `Manajemen API Key Outbound` (by email + expired + scopes `tpp:read`/`pencairan:read` + modal reveal key sekali + tabel Log Akses API).
   - Tab `Backup Terenkripsi, Restore & Maintenance Mode` (Super Admin & Admin Utama, dengan Destructive Modal).
 - [ ] **5.9** Lengkapi seluruh kunci bahasa di `locales/id.json` dan `locales/en.json`.
-- [ ] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
+- [x] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
 
 ### Progres Frontend (Phase 5)
 - ✅ **5.2 Dashboard** — halaman `/dashboard` terhubung ke `GET /api/v1/dashboard/summary`: Executive Context Strip (sapaan personal, role/OPD, pill periode, status PTKP lock, quick actions), 4 KPI sistem, 4 kartu statistik (TPP bruto/netto, PPh 21, BPJS), tabel progres OPD (search, pagination, footer total), skeleton & error state, i18n ID/EN.
