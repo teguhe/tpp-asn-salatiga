@@ -128,6 +128,13 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | POST | `/api/v1/masters/ptkp/{tahun}` | Super Admin, Admin Utama, Admin Kota (ditolak pasca-lock) |
 | PUT | `/api/v1/masters/ptkp/{row_id}` | Super Admin, Admin Utama, Admin Kota (ditolak pasca-lock) |
 | DELETE | `/api/v1/masters/ptkp/{row_id}` | Super Admin, Admin Utama, Admin Kota (ditolak pasca-lock) |
+| POST | `/api/v1/pengajuan/generate` | Super Admin, Admin Utama, Admin Kota (`pengajuan.write`) |
+| GET | `/api/v1/pengajuan` | Authenticated |
+| GET | `/api/v1/pengajuan/{master_id}` | Authenticated |
+| GET | `/api/v1/pengajuan/{master_id}/details` | Authenticated (paginasi server-side) |
+| PATCH | `/api/v1/pengajuan/{master_id}/lock` | Super Admin, Admin Utama, Admin Kota |
+| PUT | `/api/v1/pengajuan/{master_id}/details` | Super Admin, Admin Utama, Admin Kota (ditolak saat terkunci) |
+| POST | `/api/v1/pengajuan/{master_id}/calculate` | Super Admin, Admin Utama, Admin Kota (Proses Hitung) |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |
