@@ -450,6 +450,24 @@ async def list_approvals(
     return list((await db.execute(query)).scalars().all()), total
 
 
+async def approved_nips(
+    db: AsyncSession,
+    *,
+    periode: str,
+    unit_id: str | None = None,
+) -> list[str]:
+    """NIP yang sudah ditetapkan cair (aktif) pada satu periode/OPD."""
+    query = select(PencairanApprovalItem.nip).where(
+        PencairanApprovalItem.periode == periode,
+        PencairanApprovalItem.is_active_approved.is_(True),
+    )
+
+    if unit_id:
+        query = query.where(PencairanApprovalItem.unit_id == unit_id)
+
+    return sorted(set((await db.execute(query)).scalars().all()))
+
+
 async def get_approval_detail(
     db: AsyncSession,
     *,

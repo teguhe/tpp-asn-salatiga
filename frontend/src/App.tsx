@@ -10,6 +10,7 @@ import { FoundationPage } from '@/pages/FoundationPage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
 import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
 import { PengajuanListPage } from '@/pages/PengajuanListPage';
+import { PencairanPage } from '@/pages/PencairanPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
 const queryClient = new QueryClient({
@@ -41,6 +42,7 @@ export default function App() {
                   <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
                   <Route path="proses/pengajuan" element={<PengajuanListPage />} />
                   <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
+                  <Route path="proses/pencairan" element={<PencairanPage />} />
                   <Route path="*" element={<PlaceholderPage />} />
                 </Route>
               </Routes>

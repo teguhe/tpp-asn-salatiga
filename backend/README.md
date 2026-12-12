@@ -145,6 +145,7 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | PUT | `/api/v1/pengajuan/{master_id}/details` | Super Admin, Admin Utama, Admin Kota (ditolak saat terkunci) |
 | POST | `/api/v1/pengajuan/{master_id}/calculate` | Super Admin, Admin Utama, Admin Kota (Proses Hitung) |
 | GET | `/api/v1/pencairan/history-options` | Authenticated (Tahap 1 — riwayat pengajuan) |
+| GET | `/api/v1/pencairan/approved-nips` | Authenticated (NIP yang sudah ditetapkan cair) |
 | POST | `/api/v1/pencairan/approve` | Super Admin, Admin Utama, Admin Kota (`pencairan.write`) |
 | GET | `/api/v1/pencairan/approvals` | Authenticated (riwayat penetapan) |
 | GET | `/api/v1/pencairan/approvals/{approval_id}` | Authenticated (snapshot item) |

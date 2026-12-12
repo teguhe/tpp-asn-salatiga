@@ -1,4 +1,4 @@
-﻿"""Importer generik Master Data bulanan (template â†’ validasi â†’ upsert).
+"""Importer generik Master Data bulanan (template → validasi → upsert).
 
 Modul terdaftar pada `SPECS`:
 `salaries`, `performance`, `leaves`, `disciplinary`, `nrb`, `period-flags`.
@@ -83,7 +83,7 @@ PERIODE_COLUMN = ColumnSpec(
     kind="text",
     required=True,
     width=12,
-    note="Format YYYY-MM (01â€“14).",
+    note="Format YYYY-MM (01–14).",
     example="2026-11",
 )
 NIP_COLUMN = ColumnSpec(
@@ -177,7 +177,7 @@ _SPEC_LIST: tuple[MasterImportSpec, ...] = (
                 kind="int",
                 required=True,
                 width=14,
-                note="Nilai 1â€“5.",
+                note="Nilai 1–5.",
                 example=5,
                 min_value="1",
                 max_value="5",
@@ -250,7 +250,7 @@ _SPEC_LIST: tuple[MasterImportSpec, ...] = (
                 kind="decimal",
                 required=True,
                 width=16,
-                note="Persentase 0â€“100.",
+                note="Persentase 0–100.",
                 example=35.5,
                 number_format="0.00",
             ),
@@ -306,21 +306,21 @@ def _write_generic_guide(worksheet: Worksheet, spec: MasterImportSpec) -> None:
     worksheet.column_dimensions["A"].width = 4
     worksheet.column_dimensions["B"].width = 110
     lines: list[tuple[str, bool]] = [
-        (f"TEMPLATE IMPORT â€” {spec.label.upper()}", True),
+        (f"TEMPLATE IMPORT — {spec.label.upper()}", True),
         ("e-TPP ASN Pemerintah Kota Salatiga", False),
         ("", False),
         ("CARA PENGISIAN", True),
         ("1. Isi data pada sheet data (baris 1 = header, JANGAN diubah).", False),
         ("2. Baris contoh wajib dihapus/ditimpa dengan data resmi.", False),
         ("3. Satu baris = satu kombinasi kunci unik (periode + NIP / flag).", False),
-        ("4. Nominal angka murni tanpa Rp/titik; persentase 0â€“100.", False),
+        ("4. Nominal angka murni tanpa Rp/titik; persentase 0–100.", False),
         ("", False),
         ("KOLOM", True),
     ]
 
     for column in spec.columns:
         requirement = "wajib" if column.required else "opsional"
-        lines.append((f"- {column.label} ({column.name}) â€” {requirement}. {column.note}", False))
+        lines.append((f"- {column.label} ({column.name}) — {requirement}. {column.note}", False))
 
     for row_index, (text, is_heading) in enumerate(lines, start=1):
         cell = worksheet.cell(row=row_index, column=2, value=text)
@@ -344,7 +344,7 @@ def build_template(module: str, output_dir: Path | str) -> Path:
     _write_data_sheet(data_sheet, spec.columns, spec.example_rows)
     _write_generic_guide(workbook.create_sheet(SHEET_GUIDE), spec)
 
-    workbook.properties.title = f"Template Import â€” {spec.label}"
+    workbook.properties.title = f"Template Import — {spec.label}"
     workbook.properties.creator = "Teguh Prasetyo"
     workbook.save(target)
 

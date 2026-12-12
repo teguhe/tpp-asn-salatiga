@@ -1,4 +1,4 @@
-﻿"""Router agregat untuk versi API v1."""
+"""Router agregat untuk versi API v1."""
 
 from __future__ import annotations
 

@@ -1,11 +1,11 @@
-﻿"""Generator & parser template Excel untuk Master Data TPP.
+"""Generator & parser template Excel untuk Master Data TPP.
 
 Modul ini menghasilkan template `.xlsx` siap-isi (header, baris contoh,
 dropdown validasi, dan panduan) sekaligus menyediakan parser yang
 memvalidasi baris sebelum diimpor ke database.
 
 Catatan presisi finansial: seluruh nominal dibaca sebagai `Decimal`,
-tidak pernah `float` (lihat `agents.md` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§1.2).
+tidak pernah `float` (lihat `agents.md` §1.2).
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ COLUMNS: tuple[ColumnSpec, ...] = (
         kind="int",
         required=True,
         width=14,
-        note="Kelas jabatan (angka bulat 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ99), sesuai SK 491/2025.",
+        note="Kelas jabatan (angka bulat 1–99), sesuai SK 491/2025.",
         example=15,
         number_format="0",
         min_value="1",
@@ -224,7 +224,7 @@ EXAMPLE_ROWS: tuple[tuple[Any, ...], ...] = (
     (2026, "INSPEKTORAT", "", "PNS", "Fungsional", "Auditor Ahli Muda (CONTOH)", 7, 3100000, 1200000, 900000, 700000, 300000, "TIDAK"),
     (2026, "PD_LAINNYA", "DINKES", "PNS", "Pelaksana", "Staf Administrasi (CONTOH)", 5, 2400000, 900000, 700000, 500000, 300000, "TIDAK"),
     (2026, "PD_LAINNYA", "", "PPPK", "PPPK", "Guru Ahli Pertama (CONTOH)", 7, 2600000, 1000000, 800000, 500000, 300000, "TIDAK"),
-    (2026, "PD_LAINNYA", "DINKES", "PNS", "Struktural", "Kepala Puskesmas ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Lampiran III (CONTOH)", 11, 1500000, 600000, 500000, 300000, 100000, "YA"),
+    (2026, "PD_LAINNYA", "DINKES", "PNS", "Struktural", "Kepala Puskesmas — Lampiran III (CONTOH)", 11, 1500000, 600000, 500000, 300000, 100000, "YA"),
 )
 
 
@@ -327,34 +327,34 @@ def _write_guide_sheet(worksheet: Worksheet) -> None:
 
     lines: list[tuple[str, bool]] = [
         ("TEMPLATE MASTER TARIF TPP (master_tpp_tariffs)", True),
-        ("e-TPP ASN Pemerintah Kota Salatiga ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â SK Wali Kota No. 800.1.12/491/2025", False),
+        ("e-TPP ASN Pemerintah Kota Salatiga — SK Wali Kota No. 800.1.12/491/2025", False),
         ("", False),
         ("CARA PENGISIAN", True),
         ("1. Isi data pada sheet 'master_tpp_tariffs' (baris 1 = header, JANGAN diubah).", False),
-        ("2. Baris 2ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ6 adalah CONTOH (latar kuning) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â hapus atau timpa dengan data resmi SK 491/2025.", False),
+        ("2. Baris 2–6 adalah CONTOH (latar kuning) — hapus atau timpa dengan data resmi SK 491/2025.", False),
         ("3. Satu baris = satu kombinasi tarif (tahun, kategori OPD, unit, jenis ASN, jenis jabatan, kelas).", False),
         ("4. Seluruh nominal Rupiah diisi ANGKA murni tanpa 'Rp', titik, atau koma pemisah ribuan.", False),
-        ("   Contoh benar: 5200000 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â contoh salah: Rp 5.200.000", False),
+        ("   Contoh benar: 5200000 — contoh salah: Rp 5.200.000", False),
         ("5. Jangan menambah/mengubah urutan atau nama kolom.", False),
         ("6. Setelah selesai, simpan sebagai .xlsx lalu unggah melalui menu Import Master TPP.", False),
         ("", False),
         ("ATURAN NILAI", True),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Tahun            : 4 digit, contoh 2026.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Kategori OPD     : SETDA | INSPEKTORAT | PD_LAINNYA.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Unit ID          : kosongkan untuk tarif umum; isi kode OPD untuk override tarif khusus OPD.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Jenis ASN        : PNS | PPPK.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Jenis Jabatan    : Struktural | Fungsional | Pelaksana | PPPK.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Nama Jabatan     : diisi untuk jabatan khusus Lampiran III (Kepala Puskesmas, Korwil, dsb.).", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Kelas Jabatan    : bilangan bulat 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ99.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Basic TPP        : nominal >= 0 (wajib).", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Beban/Prestasi/Kondisi/Kelangkaan : nominal >= 0 (opsional, default 0).", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ TPP Tambahan     : YA (Lampiran III) | TIDAK (reguler).", False),
+        ("• Tahun            : 4 digit, contoh 2026.", False),
+        ("• Kategori OPD     : SETDA | INSPEKTORAT | PD_LAINNYA.", False),
+        ("• Unit ID          : kosongkan untuk tarif umum; isi kode OPD untuk override tarif khusus OPD.", False),
+        ("• Jenis ASN        : PNS | PPPK.", False),
+        ("• Jenis Jabatan    : Struktural | Fungsional | Pelaksana | PPPK.", False),
+        ("• Nama Jabatan     : diisi untuk jabatan khusus Lampiran III (Kepala Puskesmas, Korwil, dsb.).", False),
+        ("• Kelas Jabatan    : bilangan bulat 1–99.", False),
+        ("• Basic TPP        : nominal >= 0 (wajib).", False),
+        ("• Beban/Prestasi/Kondisi/Kelangkaan : nominal >= 0 (opsional, default 0).", False),
+        ("• TPP Tambahan     : YA (Lampiran III) | TIDAK (reguler).", False),
         ("", False),
         ("CATATAN PENTING", True),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Database menyimpan presisi NUMERIC(15,2) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â hindari pembulatan manual.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Data TER PPh 21 (PP 58/2023) sudah tersedia terpisah dan TIDAK diisi di sini.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Baris dengan kolom wajib kosong atau di luar aturan akan ditolak saat import.", False),
-        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Simpan berkas ini sebagai arsip dasar hukum tarif yang Anda gunakan.", False),
+        ("• Database menyimpan presisi NUMERIC(15,2) — hindari pembulatan manual.", False),
+        ("• Data TER PPh 21 (PP 58/2023) sudah tersedia terpisah dan TIDAK diisi di sini.", False),
+        ("• Baris dengan kolom wajib kosong atau di luar aturan akan ditolak saat import.", False),
+        ("• Simpan berkas ini sebagai arsip dasar hukum tarif yang Anda gunakan.", False),
     ]
 
     for row_index, (text, is_heading) in enumerate(lines, start=1):
@@ -419,7 +419,7 @@ def generate_master_tpp_tariffs_template(output_dir: Path | str) -> Path:
     _write_guide_sheet(workbook.create_sheet(SHEET_GUIDE))
     _write_reference_sheet(workbook.create_sheet(SHEET_REFERENCE))
 
-    workbook.properties.title = "Template Master Tarif TPP ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â e-TPP ASN Salatiga"
+    workbook.properties.title = "Template Master Tarif TPP — e-TPP ASN Salatiga"
     workbook.properties.creator = "Teguh Prasetyo"
     workbook.properties.subject = "Master TPP Tariffs (SK 800.1.12/491/2025)"
     workbook.properties.description = (

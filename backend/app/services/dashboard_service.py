@@ -1,4 +1,4 @@
-﻿"""Service Dashboard Summary & Monitoring.
+"""Service Dashboard Summary & Monitoring.
 
 Seluruh agregasi memakai `Decimal` (fungsi `_dec`) dan membaca data
 `pengajuan_detail` yang sudah dihitung. Admin OPD otomatis dibatasi
@@ -68,7 +68,7 @@ def compute_percentage(part: int | Decimal, total: int | Decimal) -> Decimal:
 
 
 async def _unit_names(db: AsyncSession) -> dict[str, str]:
-    """Peta `unit_id` â†’ nama unit OPD."""
+    """Peta `unit_id` → nama unit OPD."""
     rows = (await db.execute(select(MasterOpd.unit_id, MasterOpd.nama_unit))).all()
 
     return {row.unit_id: row.nama_unit for row in rows}

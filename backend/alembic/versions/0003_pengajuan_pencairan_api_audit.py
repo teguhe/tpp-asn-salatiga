@@ -1,4 +1,4 @@
-﻿"""Pengajuan master-detail, Penetapan Pencairan, API Key, dan Audit Trail.
+"""Pengajuan master-detail, Penetapan Pencairan, API Key, dan Audit Trail.
 
 Revision ID: 0003_pengajuan
 Revises: 0002_master

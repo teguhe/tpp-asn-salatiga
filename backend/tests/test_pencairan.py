@@ -201,6 +201,7 @@ class TestPencairanOpenApiContract:
         paths = set(response.json()["paths"])
         expected = {
             "/api/v1/pencairan/history-options",
+            "/api/v1/pencairan/approved-nips",
             "/api/v1/pencairan/approve",
             "/api/v1/pencairan/approvals",
             "/api/v1/pencairan/approvals/{approval_id}",

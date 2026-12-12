@@ -1,4 +1,4 @@
-﻿"""Initial schema â€” identitas, pengaturan, parameter, OPD, dan tarif TPP.
+"""Initial schema — identitas, pengaturan, parameter, OPD, dan tarif TPP.
 
 Revision ID: 0001_core
 Revises:

@@ -22,6 +22,7 @@ from app.schemas.pencairan import (
 from app.services.audit import log_activity
 from app.services.pencairan_service import (
     approve_pencairan,
+    approved_nips,
     get_approval_detail,
     history_options,
     list_approvals,
@@ -49,6 +50,20 @@ async def read_history_options(
     user: User = Depends(require_roles(*READ_ROLES)),
 ) -> list[PencairanHistoryOption]:
     return await history_options(db, periode=periode, unit_id=unit_id, actor=user)
+
+
+@router.get(
+    "/approved-nips",
+    response_model=list[str],
+    summary="Daftar NIP yang sudah ditetapkan cair (aktif) pada periode/OPD",
+)
+async def read_approved_nips(
+    periode: str = Query(description="Periode `YYYY-MM`."),
+    unit_id: str | None = Query(default=None, max_length=50),
+    db: AsyncSession = Depends(get_db),
+    _user: User = Depends(require_roles(*READ_ROLES)),
+) -> list[str]:
+    return await approved_nips(db, periode=periode, unit_id=unit_id)
 
 
 @router.post(

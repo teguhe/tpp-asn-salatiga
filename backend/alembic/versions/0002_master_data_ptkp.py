@@ -1,4 +1,4 @@
-﻿"""Master data bulanan, PTKP tahunan (Hard-Lock), dan Master Khusus PPh Final.
+"""Master data bulanan, PTKP tahunan (Hard-Lock), dan Master Khusus PPh Final.
 
 Revision ID: 0002_master
 Revises: 0001_core
