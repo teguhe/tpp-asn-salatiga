@@ -4,13 +4,13 @@ Aplikasi web enterprise untuk **menghitung, memverifikasi, menetapkan pencairan,
 
 Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja (DK 30%), Jasa Pelayanan BLUD, Zakat, PPh 21 (TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17, PPh 21 Final, dan PPh 21 DTP), Iuran BPJS Kesehatan (1% PPU dan 4% APBD), serta layanan **Outbound REST API** berbasis data pencairan resmi yang telah ditetapkan oleh Admin OPD.
 
-> **Status:** **Phase 1–3 selesai + progres Phase 4** — monorepo, Docker Compose, design system *Salatiga Civic Ledger*, komponen grid high-density, App Shell 7 fitur wajib, i18n, stylesheet cetak F4, **skema database + migrasi Alembic**, **backend keamanan** (Firebase/Google, RBAC 5 role, guard, audit trail, setting, API Key, backup terenkripsi), serta **Master Besaran TPP bulanan** (backend API + form frontend) dan **template Excel `master_tpp_tariffs`**. Lanjut Phase 4 (PTKP Hard-Lock, Calculation Engine, Penetapan Pencairan, PDF F4) sesuai [`tasks.md`](tasks.md).
+> **Status:** **Phase 1–6 SELESAI** — monorepo FastAPI + React, Docker Compose (PostgreSQL eksternal), design system *Salatiga Civic Ledger*, App Shell 7 fitur wajib, i18n ID/EN, stylesheet cetak F4, migrasi Alembic berantai, RBAC 5 role + guard backend, Calculation Engine (PRK/DK, TER PP 58/2023, Pasal 17, PPh Final, BPJS, THR/Gaji-13), Generate/Hitung/Lock pengajuan, Penetapan Pencairan + Outbound REST API, PDF F4 (WeasyPrint), backup terenkripsi, audit trail, serta **Master Besaran TPP tiga form terpisah** (Struktural/Fungsional/Pelaksana) dengan import `.xlsx`/`.csv`.
 >
-> **Verifikasi terkini:** backend **344 test unit** + **17 test integrasi PostgreSQL** lulus + `ruff` 0 error; frontend **37 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses. **Docker Compose `up --build` terverifikasi** (backend + frontend healthy, Nginx proxy, koneksi PostgreSQL eksternal, WeasyPrint PDF F4 330×215 mm). CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+> **Verifikasi terkini (2026-12-13):** backend **365 unit test + 19 test integrasi PostgreSQL** lulus, `ruff` 0 error; frontend **42 test**, `tsc --noEmit` 0 error, `vite build` sukses. **Docker Compose `up --build` terverifikasi** (backend + frontend healthy, Nginx proxy, PostgreSQL eksternal, WeasyPrint PDF F4 330×215 mm). **Dry-run go-live 11/11 PASS**. **Import data sumber `sample_besaran.csv`: 593 baris struktural + 593 `master_unit`, 0 error.** CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 >
-> ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** sudah di-seed (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json).
+> ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json) + bracket progresif **PPh 17 UU HPP**.
 >
-> ⏳ **Masih ditunggu:** nominal **Basic & Besaran TPP SK 491/2025** (Lampiran I/II/III) — tabel `master_tpp_tariffs` siap menerima data (lihat [`backend/README.md`](backend/README.md)).
+> ⏳ **Masih ditunggu (operasional):** nominal **SK Wali Kota 491/2025** untuk diisi pada Master Besaran TPP (grid inline atau import), serta **Firebase service account** produksi (`FIREBASE_MOCK_MODE=false`).
 
 ---
 
@@ -39,7 +39,7 @@ Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja
 
 ---
 
-## Struktur Monorepo (Rencana)
+## Struktur Monorepo
 
 ```text
 tpp-asn-salatiga/
@@ -61,6 +61,64 @@ tpp-asn-salatiga/
 ├── agents.md           # Aturan peran & engineering rules
 └── tasks.md            # Task breakdown Phase 1–6
 ```
+
+---
+
+## Master Besaran TPP (Tiga Form Terpisah)
+
+Besaran TPP bulanan dikelola pada satu tabel `master_tpp_besaran` dengan
+identitas mengikuti data sumber (e-SIMPEG/SIPD):
+
+| Field | Keterangan |
+| :--- | :--- |
+| `induk_id` | Kode induk/OPD (mis. `117`) |
+| `unit_id` | Kode unit kerja/posisi (mis. `120` Subbagian Umum) |
+| `jabatan_id` | Kode jabatan — **untuk STRUKTURAL sama dengan `unit_id`** |
+| `nama_unit` / `nama_jabatan` | Label deskriptif untuk verifikasi di layar |
+
+Tiga form terpisah (satu tabel, alur input berbeda):
+
+1. **Struktural** — pilih **Induk OPD → Unit**; nama unit & nama jabatan terisi otomatis, `jabatan_id = unit_id`.
+2. **Fungsional** — kode jabatan terpisah dari unit kerja.
+3. **Pelaksana** — kode jabatan terpisah dari unit kerja.
+
+Ketersediaan data pendukung:
+
+- Template `.xlsx` per jenis: `master_tpp_besaran_struktural_template.xlsx`, `master_tpp_besaran_fungsional_template.xlsx`, `master_tpp_besaran_pelaksana_template.xlsx`.
+- Import menerima **`.xlsx`** maupun **`.csv`** (pemisah `;`/`,`) dengan alias kolom data sumber (`opd_id`/`kode_opd`, `beban_kerja_tambahan`, nominal `1.500.000`), lalu otomatis mengisi tabel **`master_unit`** (hierarki induk → unit) untuk dropdown form.
+- Pencocokan besaran pada Proses Hitung berlapis: `jabatan_id` (raw payload) → `nama_jabatan` → `unit_id` → `jabatan_id == unit_id` (struktural).
+- Endpoint: `GET/POST/PUT/PATCH/DELETE /api/v1/masters/tpp-besaran*`, `GET /api/v1/masters/tpp-besaran/template?jenis=…`, `POST /api/v1/masters/tpp-besaran/import?jenis=…`, `GET /api/v1/masters/units`.
+
+---
+
+## Menjalankan Aplikasi (Lokal)
+
+```powershell
+# 0) PostgreSQL portable harus aktif (lihat bagian sebelumnya)
+
+# 1) Backend: migrasi + seed regulasi & OPD contoh
+cd backend
+.\.venv\Scripts\python -m alembic upgrade head
+.\.venv\Scripts\python -m app.seeds.seed --with-ter --with-sample-opd
+
+# 2) Terminal A — backend FastAPI
+.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 3) Terminal B — frontend Vite
+cd ..\frontend
+npm run dev
+```
+
+| Layanan | URL |
+| :--- | :--- |
+| Frontend | <http://localhost:5173> |
+| Backend API | <http://127.0.0.1:8000> |
+| Swagger / OpenAPI | <http://127.0.0.1:8000/api/docs> |
+| Health check | <http://127.0.0.1:8000/healthz> |
+
+Dengan `FIREBASE_MOCK_MODE=true` (default dev), aplikasi **langsung masuk sebagai
+Super Admin** tanpa Google Sign-In. Data demo pengajuan dapat dibuat lewat
+`python -m scripts.seed_demo_data --periode 2026-12 --unit DINKES --reset`.
 
 ---
 
@@ -176,8 +234,8 @@ membersihkan seluruh data uji. Detail prosedur rilis ada di [`GO-LIVE.md`](GO-LI
 
 ## Alur Kerja Git
 
-- Branch pengembangan utama: **`dev`**.
-- Branch `master` pada repository hanya berisi `LICENSE` (baseline awal).
+- Branch pengembangan utama: **`dev`** (seluruh riwayat fitur).
+- Branch **`master`** = **rilis stabil** (mirror dari `dev`; dipakai untuk deploy produksi).
 - **Setiap perubahan kode WAJIB di-commit dan di-push ke branch `dev`:**
 
 ```bash
@@ -185,6 +243,15 @@ git checkout dev
 git add -A
 git commit -m "feat: deskripsi perubahan"
 git push origin dev
+```
+
+- **Sinkronkan rilis ke `master`** (fast-forward, tanpa commit tambahan):
+
+```bash
+git checkout master
+git merge --ff-only dev
+git push origin master
+git checkout dev
 ```
 
 - Repository lokal dikonfigurasi dengan `push.default = current`, sehingga `git push` dari branch `dev` otomatis menuju `origin/dev`.
