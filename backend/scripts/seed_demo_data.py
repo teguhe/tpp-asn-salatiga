@@ -255,6 +255,8 @@ async def seed(periode: str, unit_id: str, *, reset: bool) -> int:
                     unit_id=unit_id,
                     jabatan_id=employee["kode_jabatan"],
                     jenis_jabatan=employee["jenis_jabatan"],
+                    nama_unit=opd.nama_unit,
+                    nama_jabatan=employee["nama_jabatan"],
                     created_by=actor.id,
                     **BESARAN,
                 ),

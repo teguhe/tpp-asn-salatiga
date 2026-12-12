@@ -274,6 +274,8 @@ async def run_dry_run(periode: str) -> list[Step]:
                     unit_id=UNIT,
                     jabatan_id=JABATAN,
                     jenis_jabatan="PELAKSANA",
+                    nama_unit="OPD Dry Run Go-Live",
+                    nama_jabatan="Analis",
                     beban_kerja=Decimal("3600000"),
                     prestasi_kerja=Decimal("2700000"),
                     kondisi_kerja=Decimal("1800000"),
