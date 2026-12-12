@@ -30,6 +30,21 @@ from app.schemas.common import (
     PaginatedResponse,
     PaginationMeta,
 )
+from app.schemas.external import (
+    RecipientResponse,
+    RecipientSyncRequest,
+    RecipientSyncResponse,
+)
+from app.schemas.ptkp import (
+    PtkpAddNewRequest,
+    PtkpAnnualCreate,
+    PtkpAnnualResponse,
+    PtkpAnnualUpdate,
+    PtkpImportError,
+    PtkpImportResponse,
+    PtkpLockRequest,
+    PtkpLockResponse,
+)
 from app.schemas.settings import (
     CalculationParameterResponse,
     CalculationParameterUpdateRequest,
@@ -74,6 +89,17 @@ __all__ = [
     "MessageResponse",
     "PaginatedResponse",
     "PaginationMeta",
+    "PtkpAddNewRequest",
+    "PtkpAnnualCreate",
+    "PtkpAnnualResponse",
+    "PtkpAnnualUpdate",
+    "PtkpImportError",
+    "PtkpImportResponse",
+    "PtkpLockRequest",
+    "PtkpLockResponse",
+    "RecipientResponse",
+    "RecipientSyncRequest",
+    "RecipientSyncResponse",
     "RestoreRequest",
     "TelegramConfigResponse",
     "TelegramConfigUpdateRequest",

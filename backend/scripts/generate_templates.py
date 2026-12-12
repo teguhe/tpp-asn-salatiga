@@ -16,6 +16,7 @@ from pathlib import Path
 from app.services.xlsx_templates import (
     TEMPLATE_FILENAME,
     generate_master_tpp_tariffs_template,
+    generate_ptkp_template,
 )
 
 logger = logging.getLogger("scripts.generate_templates")
@@ -42,11 +43,12 @@ def main(argv: list[str] | None = None) -> int:
 
     output_dir = Path(args.out)
     target = generate_master_tpp_tariffs_template(output_dir)
+    ptkp_target = generate_ptkp_template(output_dir)
 
     print("=" * 64)
     print("Template berhasil dibuat")
-    print(f"  File      : {target}")
-    print("  Nama sheet: master_tpp_tariffs, Petunjuk, Referensi")
+    print(f"  Tarif TPP : {target}")
+    print(f"  PTKP      : {ptkp_target}")
     print(f"  Contoh    : {TEMPLATE_FILENAME} (5 baris contoh)")
     print("=" * 64)
 
