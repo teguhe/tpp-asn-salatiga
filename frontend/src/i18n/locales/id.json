@@ -1,0 +1,148 @@
+{
+  "app": {
+    "name": "e-TPP ASN Pemerintah Kota Salatiga",
+    "shortName": "e-TPP ASN",
+    "description": "Aplikasi Perhitungan Tambahan Penghasilan Pegawai, PPh 21, BPJS Kesehatan, dan Penetapan Pencairan.",
+    "activePeriod": "Periode Aktif",
+    "operator": "Operator",
+    "periodFallback": "Desember 2026"
+  },
+  "common": {
+    "close": "Tutup",
+    "cancel": "Batal",
+    "confirm": "Konfirmasi",
+    "save": "Simpan",
+    "search": "Cari…",
+    "reset": "Reset",
+    "apply": "Terapkan",
+    "loading": "Memuat…",
+    "noData": "Tidak ada data",
+    "all": "Semua",
+    "comingSoon": "Segera hadir",
+    "actions": "Aksi",
+    "logout": "Keluar"
+  },
+  "nav": {
+    "groups": {
+      "dashboard": "Dashboard",
+      "process": "Proses TPP",
+      "master": "Master Data",
+      "monitoring": "Monitoring & Audit",
+      "export": "Export Data",
+      "settings": "Pengaturan Sistem"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "generate": "Generate Data",
+      "pengajuan": "Pengajuan TPP",
+      "pencairan": "Penetapan Pencairan",
+      "masterBulanan": "Master Data Bulanan",
+      "ptkp": "PTKP Tahunan",
+      "masterKhusus": "Master Khusus PPh Final",
+      "monitoring": "Monitoring",
+      "activityLog": "Log Aktivitas",
+      "exportData": "Export Data",
+      "settings": "Setting",
+      "about": "Tentang Aplikasi"
+    }
+  },
+  "topbar": {
+    "toggleSidebar": "Buka/tutup sidebar",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "themeLight": "Mode Terang",
+    "themeDark": "Mode Gelap",
+    "profileMenu": "Menu profil",
+    "brandSubtitle": "Pemerintah Kota Salatiga"
+  },
+  "profile": {
+    "account": "Profil Akun & Hak Akses",
+    "about": "Tentang Aplikasi",
+    "signOut": "Keluar",
+    "role": "Peran",
+    "unit": "Unit Kerja"
+  },
+  "about": {
+    "title": "Tentang Aplikasi",
+    "description": "Aplikasi enterprise untuk menghitung, menetapkan pencairan, memantau, mencetak, dan mengekspor Tambahan Penghasilan Pegawai (TPP) ASN Pemerintah Kota Salatiga.",
+    "version": "Versi",
+    "build": "Build",
+    "regulations": "Dasar Regulasi",
+    "developer": "Kredit Pengembang",
+    "email": "Email",
+    "telegram": "Telegram",
+    "close": "Tutup"
+  },
+  "toast": {
+    "success": "Berhasil",
+    "error": "Gagal",
+    "warning": "Peringatan",
+    "info": "Informasi",
+    "close": "Tutup notifikasi"
+  },
+  "destructive": {
+    "title": "Konfirmasi Tindakan Destruktif",
+    "message": "Tindakan ini tidak dapat dibatalkan. Pastikan Anda memahami konsekuensinya sebelum melanjutkan.",
+    "confirm": "Ya, Lanjutkan",
+    "cancel": "Batal"
+  },
+  "grid": {
+    "empty": "Tidak ada data untuk ditampilkan",
+    "loading": "Memuat data…",
+    "rowsPerPage": "Baris/halaman",
+    "page": "Halaman",
+    "of": "dari",
+    "total": "TOTAL",
+    "selected": "Terpilih",
+    "selectAll": "Pilih semua baris",
+    "selectRow": "Pilih baris",
+    "bruto": "Total Bruto",
+    "netto": "Total Diterima",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "showing": "Menampilkan {{from}}–{{to}} dari {{total}} baris"
+  },
+  "badge": {
+    "approved": "Ditetapkan Cair",
+    "locked": "Terkunci",
+    "draft": "Draft",
+    "calculated": "Proses Hitung",
+    "availableApi": "Tersedia di Outbound API",
+    "pending": "Menunggu"
+  },
+  "role": {
+    "super_admin": "Super Admin",
+    "admin_utama": "Admin Utama",
+    "admin_kota": "Admin Kota",
+    "admin_opd": "Admin OPD",
+    "auditor": "Audit / Monitoring"
+  },
+  "placeholder": {
+    "title": "Fondasi Phase 1 Selesai",
+    "description": "App Shell, design tokens, komponen grid, i18n, dan stylesheet cetak F4 sudah siap. Halaman fungsional akan dibangun pada phase berikutnya.",
+    "phase": "Dijadwalkan pada Phase",
+    "backHome": "Kembali ke Beranda",
+    "foundationHeading": "Ringkasan Fondasi",
+    "foundationItems": {
+      "tokens": "Design token Light/Dark (Salatiga Civic Ledger)",
+      "shell": "App Shell: sidebar collapsible, top bar, profil Google, tema, i18n",
+      "grid": "Komponen grid: LedgerPanel, DockedToolbar, CompactDataGrid, SelectionDataGrid",
+      "feedback": "Floating toast, modal About App, modal konfirmasi destruktif",
+      "print": "Stylesheet cetak F4 (215mm × 330mm)"
+    }
+  },
+  "preview": {
+    "title": "Pratinjau Komponen Grid",
+    "description": "Contoh render CompactDataGrid: baris 28px, frozen columns, footer total, dan pagination.",
+    "no": "No",
+    "nip": "NIP",
+    "nama": "Nama",
+    "bruto": "Bruto",
+    "netto": "Netto",
+    "status": "Status"
+  },
+  "footer": {
+    "copyright": "© 2026 Pemerintah Kota Salatiga — e-TPP ASN",
+    "version": "Versi {{version}}"
+  }
+}

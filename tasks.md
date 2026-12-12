@@ -4,13 +4,35 @@
 ---
 
 ## Phase 1: Inisialisasi Proyek, Docker AlmaLinux, & Fondasi Design System (`design.md`)
-- [ ] **1.1** Buat struktur monorepo (`/backend`, `/frontend`, `/docker`, `.env.example`, `docker-compose.yml` untuk FastAPI dan Nginx+Vite build di AlmaLinux yang terhubung ke database eksternal non-Docker).
-- [ ] **1.2** Inisialisasi proyek Frontend (React + Vite + TypeScript + Tailwind CSS + TanStack Table + React Query + `react-i18next` + Lucide React + Firebase SDK).
-- [ ] **1.3** Konfigurasi font **Inter** dan **JetBrains Mono** (`tabular-nums`), serta definisikan seluruh CSS Variables Light Mode & Dark Mode persis sesuai `design.md` (termasuk script anti-FOUC di `index.html`).
-- [ ] **1.4** Bangun komponen dasar bergaya Impeccable high-density ledger: `LedgerPanel`, `DockedToolbar`, `CompactDataGrid` (sticky header, frozen columns, baris `32px`, footer summary, serta pagination wajib di setiap tabel), `SelectionDataGrid` (checkbox Select All/Partial + sticky live summary bar + pagination), `Badge`, dan `SkeletonTable`.
-- [ ] **1.5** Bangun App Shell wajib: **Collapsible Sidebar** (desktop icon-only + mobile drawer), **Top Navbar** dengan selector **ID/EN**, **Dark/Light Toggle**, dan **Google User Profile Dropdown** (foto Google, nama, email, About App, tombol **Sign Out** paling bawah).
-- [ ] **1.6** Bangun **About App Modal** (versi, build, regulasi, kredit: Teguh Prasetyo, `teguhe@gmail.com`, `@teguhe`), **Floating Toast Notification System**, dan **Destructive Confirmation Modal** (tombol merah).
-- [ ] **1.7** Siapkan stylesheet **`@media print` khusus F4 (`215mm × 330mm`)** sesuai `design.md`.
+- [x] **1.1** Buat struktur monorepo (`/backend`, `/frontend`, `/docker`, `.env.example`, `docker-compose.yml` untuk FastAPI dan Nginx+Vite build di AlmaLinux yang terhubung ke database eksternal non-Docker).
+- [x] **1.2** Inisialisasi proyek Frontend (React + Vite + TypeScript + Tailwind CSS + TanStack Table + React Query + `react-i18next` + Lucide React + Firebase SDK).
+- [x] **1.3** Konfigurasi font **Inter** dan **JetBrains Mono** (`tabular-nums`), serta definisikan seluruh CSS Variables Light Mode & Dark Mode persis sesuai `design.md` (termasuk script anti-FOUC di `index.html`).
+- [x] **1.4** Bangun komponen dasar bergaya Impeccable high-density ledger: `LedgerPanel`, `DockedToolbar`, `CompactDataGrid` (sticky header, frozen columns, baris `32px`, footer summary, serta pagination wajib di setiap tabel), `SelectionDataGrid` (checkbox Select All/Partial + sticky live summary bar + pagination), `Badge`, dan `SkeletonTable`.
+- [x] **1.5** Bangun App Shell wajib: **Collapsible Sidebar** (desktop icon-only + mobile drawer), **Top Navbar** dengan selector **ID/EN**, **Dark/Light Toggle**, dan **Google User Profile Dropdown** (foto Google, nama, email, About App, tombol **Sign Out** paling bawah).
+- [x] **1.6** Bangun **About App Modal** (versi, build, regulasi, kredit: Teguh Prasetyo, `teguhe@gmail.com`, `@teguhe`), **Floating Toast Notification System**, dan **Destructive Confirmation Modal** (tombol merah).
+- [x] **1.7** Siapkan stylesheet **`@media print` khusus F4 (`215mm × 330mm`)** sesuai `design.md`.
+
+### Changelog & Handoff — Phase 1 ✅
+**Status:** Selesai & terverifikasi — `tsc --noEmit` 0 error, `vite build` sukses, `vitest` 2/2 lulus, `eslint` 0 error, `docker compose config` valid, sintaks backend Python OK.
+
+**Struktur yang dibuat:**
+- `frontend/` — React 18 + Vite 6 + TypeScript 5.6 + Tailwind 3.4 + TanStack Table 8 / Query 5 + i18next + Firebase SDK.
+- `backend/` — skeleton FastAPI (`GET /api/v1/health`) + konfigurasi `pydantic-settings` (`app/core/config.py`).
+- `docker/` — `Dockerfile.backend` (multi-stage, non-root), `Dockerfile.frontend` (Vite build → Nginx), `nginx.conf` (SPA fallback + proxy `/api`).
+- `docker-compose.yml` — layanan `backend` + `frontend`, PostgreSQL eksternal (non-Docker), healthcheck kedua layanan.
+- `.env.example` — seluruh variabel (DB, Firebase, API Penerima TPP, Telegram, backup, `VITE_*`).
+- `frontend/src/styles/` — `tokens.css` (Salatiga Civic Ledger), `global.css`, `print.css` (F4 215mm × 330mm).
+- `frontend/src/components/ledger/` — `LedgerPanel`, `DockedToolbar`, `Pagination`, `CompactDataGrid`, `SelectionDataGrid`.
+- `frontend/src/components/ui/` — `Badge`, `SkeletonTable`, `Modal`, `DestructiveConfirmModal`, `AboutAppModal`.
+- `frontend/src/layout/` — `AppShell`, `Sidebar` (collapsible + drawer mobile), `TopUtilityBar`, `LanguageSwitcher`, `ThemeToggle`, `UserProfileDropdown`.
+- `frontend/src/context/` — `ThemeContext` (anti-FOUC), `AuthContext` (mock, Phase 3), `ToastContext` (auto-dismiss 4.5s + pause hover).
+- `frontend/src/i18n/` — `id.json` & `en.json` lengkap.
+
+**Keputusan desain terkonfirmasi:** palet Salatiga Civic Ledger dengan aksen teal gelap (Light `#0B4646`, Dark `#218377`); baris grid **28px** (ultra-compact, token `--grid-row-height`); tipografi **Plus Jakarta Sans** + fallback **Inter** + **JetBrains Mono** `tabular-nums`.
+
+**Kontrak endpoint sementara:** `GET /api/v1/health` → `{ status, app, version, build, environment, timestamp }`.
+
+**Catatan untuk Phase 2:** koneksi `DATABASE_URL` (asyncpg) serta inisialisasi engine/seeder disiapkan di `app/main.py::lifespan`. Firebase SDK belum diimpor (chunk `vendor-firebase` dihapus sampai Phase 3). Setiap teks UI baru wajib ditambahkan sinkron ke `id.json` & `en.json`.
 
 ## Phase 2: Skema Database PostgreSQL, Migrasi Alembic, & Seeding Regulasi
 - [ ] **2.1** Inisialisasi proyek Backend FastAPI (struktur modular: `core/`, `models/`, `schemas/`, `services/`, `api/v1/`).

@@ -1,0 +1,106 @@
+/* ============================================================
+   e-TPP ASN Pemerintah Kota Salatiga — Design Tokens
+   Tema: "Salatiga Civic Ledger"
+   Light = Salatiga Civic Paper (warm neutral) · Dark = Salatiga Civic Ink
+   Sumber kebenaran: design.md §2 (dengan aksen teal gelap terkonfirmasi)
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- Palet Light: Salatiga Civic Paper --- */
+  --bg-canvas: #f3f2ee;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #eae8e1;
+  --bg-sidebar: #182226;
+  --bg-header: #ffffff;
+
+  --border-default: #d6d3c9;
+  --border-strong: #a8a295;
+
+  --text-primary: #18191b;
+  --text-secondary: #4b4e54;
+  --text-muted: #71757d;
+
+  /* Aksen civic teal gelap (dikonfirmasi: lebih formal/konservatif) */
+  --accent-primary: #0b4646;
+  --accent-hover: #083333;
+  --accent-subtle: #e1edec;
+  --row-selected: #d7ecea;
+  --accent-on: #ffffff;
+
+  /* --- Status Semantik (Light) --- */
+  --color-success: #166534;
+  --color-success-bg: #dcfce7;
+  --color-warning: #9a3412;
+  --color-warning-bg: #ffedd5;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  --color-danger-solid: #dc2626;
+  --color-danger-solid-hover: #b91c1c;
+  --color-info: #0e5a8a;
+  --color-info-bg: #e0f2fe;
+
+  /* --- Geometri (design.md §4) --- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-badge: 3px;
+
+  /* --- Layout (design.md §4) --- */
+  --topbar-height: 48px;
+  --sidebar-width: 244px;
+  --sidebar-collapsed-width: 56px;
+
+  /* --- Grid high-density ---
+     design.md menetapkan 32px; dikonfirmasi pengguna memakai mode
+     ultra-compact 28px. Ubah satu nilai ini untuk kembali ke 32px. */
+  --grid-row-height: 28px;
+  --grid-header-height: 30px;
+  --grid-cell-padding-y: 3px;
+  --grid-cell-padding-x: 8px;
+
+  /* --- Elevasi & transisi (design.md §1, §5) --- */
+  --shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-modal: 0 20px 45px rgba(0, 0, 0, 0.22);
+  --transition-fast: 120ms ease;
+  --transition-sidebar: 180ms ease-in-out;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* --- Palet Dark: Salatiga Civic Ink --- */
+  --bg-canvas: #111315;
+  --bg-surface: #181b1e;
+  --bg-surface-alt: #212529;
+  --bg-sidebar: #0d0f10;
+  --bg-header: #181b1e;
+
+  --border-default: #2e3338;
+  --border-strong: #474e56;
+
+  --text-primary: #f2f3f5;
+  --text-secondary: #b8bec6;
+  --text-muted: #838b95;
+
+  --accent-primary: #218377;
+  --accent-hover: #1a6b61;
+  --accent-subtle: #183634;
+  --row-selected: #1b3d3a;
+  --accent-on: #06110f;
+
+  /* --- Status Semantik (Dark) --- */
+  --color-success: #4ade80;
+  --color-success-bg: rgba(20, 83, 45, 0.45);
+  --color-warning: #fdba74;
+  --color-warning-bg: rgba(124, 45, 18, 0.45);
+  --color-danger: #f87171;
+  --color-danger-bg: rgba(127, 29, 29, 0.45);
+  --color-danger-solid: #dc2626;
+  --color-danger-solid-hover: #ef4444;
+  --color-info: #38bdf8;
+  --color-info-bg: rgba(12, 74, 110, 0.45);
+
+  --shadow-dropdown: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 20px 45px rgba(0, 0, 0, 0.55);
+}

@@ -1,0 +1,148 @@
+{
+  "app": {
+    "name": "e-TPP ASN Salatiga City Government",
+    "shortName": "e-TPP ASN",
+    "description": "Employee Income Allowance Calculation, Income Tax 21, Health Insurance, and Disbursement Approval Application.",
+    "activePeriod": "Active Period",
+    "operator": "Operator",
+    "periodFallback": "December 2026"
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "search": "Search…",
+    "reset": "Reset",
+    "apply": "Apply",
+    "loading": "Loading…",
+    "noData": "No data available",
+    "all": "All",
+    "comingSoon": "Coming soon",
+    "actions": "Actions",
+    "logout": "Sign Out"
+  },
+  "nav": {
+    "groups": {
+      "dashboard": "Dashboard",
+      "process": "TPP Process",
+      "master": "Master Data",
+      "monitoring": "Monitoring & Audit",
+      "export": "Data Export",
+      "settings": "System Settings"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "generate": "Generate Data",
+      "pengajuan": "TPP Submission",
+      "pencairan": "Disbursement Approval",
+      "masterBulanan": "Monthly Master Data",
+      "ptkp": "Annual PTKP",
+      "masterKhusus": "Special Final Income Tax",
+      "monitoring": "Monitoring",
+      "activityLog": "Activity Log",
+      "exportData": "Data Export",
+      "settings": "Settings",
+      "about": "About Application"
+    }
+  },
+  "topbar": {
+    "toggleSidebar": "Toggle sidebar",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light Mode",
+    "themeDark": "Dark Mode",
+    "profileMenu": "Profile menu",
+    "brandSubtitle": "Salatiga City Government"
+  },
+  "profile": {
+    "account": "Account Profile & Access Rights",
+    "about": "About Application",
+    "signOut": "Sign Out",
+    "role": "Role",
+    "unit": "Work Unit"
+  },
+  "about": {
+    "title": "About Application",
+    "description": "Enterprise application to calculate, approve disbursement, monitor, print, and export the Employee Income Allowance (TPP) for Salatiga City Government civil servants.",
+    "version": "Version",
+    "build": "Build",
+    "regulations": "Legal Basis",
+    "developer": "Developer Credits",
+    "email": "Email",
+    "telegram": "Telegram",
+    "close": "Close"
+  },
+  "toast": {
+    "success": "Success",
+    "error": "Error",
+    "warning": "Warning",
+    "info": "Information",
+    "close": "Dismiss notification"
+  },
+  "destructive": {
+    "title": "Confirm Destructive Action",
+    "message": "This action cannot be undone. Make sure you understand the consequences before continuing.",
+    "confirm": "Yes, Continue",
+    "cancel": "Cancel"
+  },
+  "grid": {
+    "empty": "No data to display",
+    "loading": "Loading data…",
+    "rowsPerPage": "Rows/page",
+    "page": "Page",
+    "of": "of",
+    "total": "TOTAL",
+    "selected": "Selected",
+    "selectAll": "Select all rows",
+    "selectRow": "Select row",
+    "bruto": "Total Gross",
+    "netto": "Total Received",
+    "prev": "Previous",
+    "next": "Next",
+    "showing": "Showing {{from}}–{{to}} of {{total}} rows"
+  },
+  "badge": {
+    "approved": "Approved for Disbursement",
+    "locked": "Locked",
+    "draft": "Draft",
+    "calculated": "Calculated",
+    "availableApi": "Available in Outbound API",
+    "pending": "Pending"
+  },
+  "role": {
+    "super_admin": "Super Admin",
+    "admin_utama": "Main Admin",
+    "admin_kota": "City Admin",
+    "admin_opd": "OPD Admin",
+    "auditor": "Audit / Monitoring"
+  },
+  "placeholder": {
+    "title": "Phase 1 Foundation Complete",
+    "description": "App Shell, design tokens, grid components, i18n, and F4 print stylesheet are ready. Functional pages will be built in the next phases.",
+    "phase": "Scheduled in Phase",
+    "backHome": "Back to Home",
+    "foundationHeading": "Foundation Summary",
+    "foundationItems": {
+      "tokens": "Light/Dark design tokens (Salatiga Civic Ledger)",
+      "shell": "App Shell: collapsible sidebar, top bar, Google profile, theme, i18n",
+      "grid": "Grid components: LedgerPanel, DockedToolbar, CompactDataGrid, SelectionDataGrid",
+      "feedback": "Floating toast, About App modal, destructive confirmation modal",
+      "print": "F4 print stylesheet (215mm × 330mm)"
+    }
+  },
+  "preview": {
+    "title": "Grid Component Preview",
+    "description": "CompactDataGrid render sample: 28px rows, frozen columns, total footer, and pagination.",
+    "no": "No",
+    "nip": "NIP",
+    "nama": "Name",
+    "bruto": "Gross",
+    "netto": "Net",
+    "status": "Status"
+  },
+  "footer": {
+    "copyright": "© 2026 Salatiga City Government — e-TPP ASN",
+    "version": "Version {{version}}"
+  }
+}

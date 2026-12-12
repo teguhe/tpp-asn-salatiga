@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B4646" />
+    <meta
+      name="description"
+      content="e-TPP ASN Pemerintah Kota Salatiga — Aplikasi Perhitungan Tambahan Penghasilan Pegawai, PPh 21, BPJS Kesehatan, Penetapan Pencairan, dan Outbound REST API."
+    />
+    <meta name="author" content="Teguh Prasetyo" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>e-TPP ASN — Pemerintah Kota Salatiga</title>
+
+    <script>
+      /*
+       * Anti-FOUC: terapkan tema (dark/light) SEBELUM React mount agar
+       * tidak ada kedipan putih. Sumber kebenaran: localStorage.theme,
+       * fallback ke preferensi sistem.
+       */
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored ? stored === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (error) {
+          /* localStorage tidak tersedia (mode privat) — abaikan. */
+        }
+      })();
+    </script>
+
+    <style>
+      /* Latar awal agar tidak ada kilatan putih sebelum CSS termuat. */
+      html {
+        background-color: #f3f2ee;
+      }
+      html.dark {
+        background-color: #111315;
+      }
+    </style>
+  </head>
+  <body class="h-full">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

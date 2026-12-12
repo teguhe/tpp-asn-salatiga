@@ -4,7 +4,7 @@ Aplikasi web enterprise untuk **menghitung, memverifikasi, menetapkan pencairan,
 
 Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja (DK 30%), Jasa Pelayanan BLUD, Zakat, PPh 21 (TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17, PPh 21 Final, dan PPh 21 DTP), Iuran BPJS Kesehatan (1% PPU dan 4% APBD), serta layanan **Outbound REST API** berbasis data pencairan resmi yang telah ditetapkan oleh Admin OPD.
 
-> **Status:** Tahap inisialisasi repository — fondasi monorepo belum dibangun. Lihat [`tasks.md`](tasks.md) untuk peta jalan Phase 1–6.
+> **Status:** **Phase 1 selesai** — monorepo, Docker Compose, design token Salatiga Civic Ledger, komponen grid high-density, App Shell 7 fitur wajib, i18n, dan stylesheet cetak F4 sudah terpasang. Lanjut ke Phase 2 (skema database & migrasi Alembic) sesuai [`tasks.md`](tasks.md).
 
 ---
 

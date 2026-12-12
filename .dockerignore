@@ -1,0 +1,49 @@
+# Konteks build Docker dibatasi pada folder yang dibutuhkan.
+.git
+.gitignore
+.gitattributes
+.githooks
+.agent
+.agents
+.dsh
+.gemini
+.impeccable
+.opencode
+.github
+.vscode
+.idea
+
+# Artefak dependency & build (dibangun ulang di dalam image)
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.vite
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/venv
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Rahasia & environment lokal
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+secrets/
+
+# Log, backup, OS
+**/*.log
+backups/
+**/*.sql
+**/*.dump
+**/*.zip.enc
+**/.DS_Store
+**/Thumbs.db
+
+# Dokumentasi tidak dibutuhkan untuk runtime image
+*.md
+!README.md

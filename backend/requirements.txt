@@ -1,0 +1,19 @@
+# ============================================================
+# e-TPP ASN Pemerintah Kota Salatiga — Backend requirements
+# Python 3.12 (Docker image: python:3.12-slim)
+# ============================================================
+
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+
+# --- Validasi & konfigurasi ---
+pydantic==2.10.4
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+
+# --- Database (Phase 2) ---
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0

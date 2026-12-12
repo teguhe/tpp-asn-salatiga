@@ -1,0 +1,196 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Base Layer — e-TPP ASN Pemerintah Kota Salatiga
+   ============================================================ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-default);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-[12.5px] leading-[1.4] text-content-primary antialiased;
+    min-height: 100%;
+  }
+
+  /* Fokus keyboard presisi (design.md §1: hairline geometry) */
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+  }
+
+  /* Scrollbar tipis bergaya ledger */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-surface-alt);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border: 2px solid var(--bg-surface-alt);
+    border-radius: var(--radius-sm);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+  }
+
+  /* Placeholder form */
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   Component Layer — utilitas khas e-TPP
+   ============================================================ */
+@layer components {
+  /* Angka finansial/NIP WAJIB memakai kelas ini (design.md §3). */
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1, 'zero' 0;
+    letter-spacing: 0;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Kontainer halaman */
+  .app-workspace {
+    @apply flex min-w-0 flex-1 flex-col;
+    padding: 14px 16px;
+  }
+
+  /* Permukaan panel datar (design.md §1: tanpa drop-shadow berlapis) */
+  .surface-panel {
+    @apply rounded-md border bg-surface;
+    border-color: var(--border-default);
+  }
+
+  /* Tombol dasar */
+  .btn {
+    @apply inline-flex h-[30px] items-center justify-center gap-1.5 rounded-sm border px-2.5 text-[12px] font-medium transition-colors duration-[120ms] disabled:cursor-not-allowed disabled:opacity-50;
+    border-color: var(--border-default);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .btn:hover:not(:disabled) {
+    background-color: var(--bg-surface-alt);
+  }
+
+  .btn-primary {
+    border-color: var(--accent-primary);
+    background-color: var(--accent-primary);
+    color: var(--accent-on);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--accent-hover);
+    background-color: var(--accent-hover);
+  }
+
+  .btn-danger {
+    border-color: var(--color-danger-solid);
+    background-color: var(--color-danger-solid);
+    color: #ffffff;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--color-danger-solid-hover);
+    background-color: var(--color-danger-solid-hover);
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-sm transition-colors duration-[120ms];
+    color: var(--text-secondary);
+  }
+
+  .btn-icon:hover {
+    background-color: var(--bg-surface-alt);
+    color: var(--text-primary);
+  }
+
+  /* Input form dasar */
+  .input {
+    @apply h-[30px] w-full rounded-sm border px-2 text-[12.5px] outline-none transition-colors duration-[120ms];
+    border-color: var(--border-default);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  .input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 2px var(--accent-subtle);
+  }
+
+  /* Label form */
+  .label {
+    @apply mb-1 block text-[11px] font-semibold uppercase tracking-[0.04em];
+    color: var(--text-secondary);
+  }
+
+  /* Divider vertikal tipis di toolbar */
+  .toolbar-divider {
+    @apply mx-1 h-5 w-px shrink-0;
+    background-color: var(--border-default);
+  }
+
+  /* Baris skeleton */
+  .skeleton {
+    @apply animate-pulse rounded-sm;
+    background-color: var(--bg-surface-alt);
+  }
+}
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  /* Sembunyikan elemen saat cetak */
+  .no-print {
+    /* dipertahankan sebagai penanda; aturan sebenarnya di print.css */
+    display: initial;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

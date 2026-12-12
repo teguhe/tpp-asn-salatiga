@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="e-TPP ASN Pemerintah Kota Salatiga">
+  <rect width="64" height="64" rx="10" fill="#0B4646" />
+  <path d="M14 20h36v6H14z" fill="#FFFFFF" opacity="0.92" />
+  <path d="M14 30h36v4H14z" fill="#FFFFFF" opacity="0.55" />
+  <path d="M14 38h36v4H14z" fill="#FFFFFF" opacity="0.35" />
+  <path d="M14 46h22v4H14z" fill="#2A9D8F" />
+  <circle cx="48" cy="48" r="6" fill="#2A9D8F" />
+</svg>
