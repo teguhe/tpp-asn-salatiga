@@ -1,0 +1,9 @@
+# ============================================================
+# Dependency pengembangan & pengujian (tidak dipakai di image produksi)
+#   pip install -r requirements-dev.txt
+# ============================================================
+-r requirements.txt
+
+pytest==9.2.0
+pytest-asyncio==1.3.0
+ruff==0.17.7

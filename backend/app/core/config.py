@@ -9,7 +9,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     app_name: str = "e-TPP ASN Pemerintah Kota Salatiga"
     app_env: Literal["development", "staging", "production"] = "development"
     app_version: str = "1.0.0"
-    app_build: str = "2026.12.12-phase1"
+    app_build: str = "2026.12.12-phase3"
     debug: bool = False
     tz: str = "Asia/Jakarta"
 
@@ -43,16 +43,26 @@ class Settings(BaseSettings):
     database_pool_size: int = 10
     database_max_overflow: int = 20
 
-    # --- Keamanan sesi ---
+    # --- Keamanan sesi & JWT ---
     secret_key: str = Field(default="change-me-in-env", min_length=8)
     access_token_expire_minutes: int = 480
+    jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "e-tpp-asn-salatiga"
     super_admin_email: str = "teguhe@gmail.com"
 
+    # --- Enkripsi rahasia (token Telegram, backup) ---
+    app_master_encryption_key: str | None = None
+
     # --- Firebase Admin ---
+    firebase_mock_mode: bool = True
     firebase_project_id: str | None = None
     firebase_client_email: str | None = None
     firebase_private_key: str | None = None
     firebase_credentials_path: str | None = None
+
+    # --- Pengguna mock (hanya saat `firebase_mock_mode = true`) ---
+    mock_user_email: str = "teguhe@gmail.com"
+    mock_user_name: str = "Teguh Prasetyo"
 
     # --- API Penerima TPP (Pull API eksternal) ---
     external_tpp_api_url: str | None = None
@@ -61,14 +71,20 @@ class Settings(BaseSettings):
     external_tpp_api_mock: bool = True
 
     # --- Telegram Bot ---
+    telegram_enabled: bool = False
     telegram_bot_token: str | None = None
     telegram_chat_id: str | None = None
-    telegram_enabled: bool = False
+    telegram_timeout: int = 10
 
     # --- Backup terenkripsi ---
-    backup_encryption_key: str | None = None
     backup_dir: str = "./backups"
+    backup_retention_days: int = 30
     pg_dump_path: str = "pg_dump"
+    pg_restore_path: str = "pg_restore"
+
+    # --- Default setting aplikasi ---
+    max_period_default: str = "2027-12"
+    maintenance_mode_default: bool = False
 
     @property
     def cors_origins_list(self) -> list[str]:
@@ -78,6 +94,25 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def encryption_seed(self) -> str:
+        """Seed enkripsi: kunci master khusus, fallback ke `secret_key`."""
+        return self.app_master_encryption_key or self.secret_key
+
+    @model_validator(mode="after")
+    def _guard_production_defaults(self) -> Settings:
+        """Cegah konfigurasi tidak aman terbawa ke produksi."""
+        if self.is_production and self.firebase_mock_mode:
+            raise ValueError(
+                "firebase_mock_mode tidak boleh aktif saat APP_ENV=production. "
+                "Atur FIREBASE_MOCK_MODE=false dan lengkapi kredensial Firebase."
+            )
+
+        if self.is_production and self.secret_key == "change-me-in-env":  # noqa: S105
+            raise ValueError("SECRET_KEY wajib diganti sebelum menjalankan mode produksi.")
+
+        return self
 
 
 @lru_cache

@@ -65,16 +65,52 @@
 **Catatan untuk Phase 3:** `app/main.py::lifespan` menjadi tempat inisialisasi/penutupan engine; dependency `get_db` sudah tersedia untuk RBAC & Auth Firebase.
 
 ## Phase 3: Autentikasi Firebase, RBAC, Audit Trail, & Core Settings Backend
-- [ ] **3.1** Implementasi endpoint `/auth/google-login` dengan verifikasi Firebase Admin SDK, sinkronisasi `photo_url`, dan aturan otomatis `teguhe@gmail.com` → `super_admin` aktif.
-- [ ] **3.2** Implementasi dependency RBAC (`require_roles`, `require_permission` untuk custom menu Admin Kota, validasi kepemilikan `unit_id` untuk Admin OPD), guard **Maintenance Mode**, dan guard **Periode Maksimal**.
-- [ ] **3.3** Implementasi service **Activity Logger (Audit Trail)** & endpoint `/audit/activity-logs`.
-- [ ] **3.4** Implementasi endpoint Setting:
+- [x] **3.1** Implementasi endpoint `/auth/google-login` dengan verifikasi Firebase Admin SDK, sinkronisasi `photo_url`, dan aturan otomatis `teguhe@gmail.com` → `super_admin` aktif.
+- [x] **3.2** Implementasi dependency RBAC (`require_roles`, `require_permission` untuk custom menu Admin Kota, validasi kepemilikan `unit_id` untuk Admin OPD), guard **Maintenance Mode**, dan guard **Periode Maksimal**.
+- [x] **3.3** Implementasi service **Activity Logger (Audit Trail)** & endpoint `/audit/activity-logs`.
+- [x] **3.4** Implementasi endpoint Setting:
   - `Periode Maksimal` (**Super Admin only**).
   - `Notifikasi Telegram` (**Super Admin only**, enkripsi bot token, helper async kirim alert, endpoint test send).
   - `Master Pengguna` (ubah role, `unit_id`, checklist akses menu, aktif/nonaktif).
   - `Parameter Perhitungan` per periode (TL1–TL4, PSW1–PSW4, TMK, Hukdis 1–3, Cuti Sakit %, NRB % + toggle, Tanggal Aktif ASN, Batas Atas BPJS, kebijakan THR/13).
-- [ ] **3.5** Implementasi **Outbound API Key Management** (generate hash SHA-256, terikat `owner_email`, `expires_at`, scopes `tpp:read` & `pencairan:read`, revoke) dan middleware validasi `X-API-Key` + pencatatan `api_access_logs`.
-- [ ] **3.6** Implementasi **Encrypted Backup (`pg_dump` + ZIP + AES-256-GCM)**, **Restore Database**, dan **Maintenance Mode** (khusus `super_admin` & `admin_utama`).
+- [x] **3.5** Implementasi **Outbound API Key Management** (generate hash SHA-256, terikat `owner_email`, `expires_at`, scopes `tpp:read` & `pencairan:read`, revoke) dan middleware validasi `X-API-Key` + pencatatan `api_access_logs`.
+- [x] **3.6** Implementasi **Encrypted Backup (`pg_dump` + ZIP + AES-256-GCM)**, **Restore Database**, dan **Maintenance Mode** (khusus `super_admin` & `admin_utama`).
+
+### Changelog & Handoff — Phase 3 ✅
+**Status:** Selesai & terverifikasi — **59 test pytest lulus**, `ruff check` 0 error, `compileall` bersih, OpenAPI memuat 17 endpoint Phase 3.
+
+**Endpoint yang dibuat:**
+| Method | Endpoint | Akses |
+| :--- | :--- | :--- |
+| POST | `/api/v1/auth/google-login` | Public (Firebase ID token) |
+| GET | `/api/v1/auth/me` | Authenticated |
+| GET/PUT | `/api/v1/settings/max-period` | **Super Admin only** |
+| GET/PUT | `/api/v1/settings/maintenance` | Super Admin & Admin Utama |
+| GET/PUT | `/api/v1/settings/telegram` | **Super Admin only** |
+| POST | `/api/v1/settings/telegram/test` | **Super Admin only** |
+| GET | `/api/v1/settings/parameters` | Authenticated |
+| GET/PUT | `/api/v1/settings/parameters/{periode}` | Baca: Authenticated · Ubah: Super Admin & Admin Utama |
+| GET/PATCH | `/api/v1/settings/users[/{id}]` | Super Admin & Admin Utama |
+| GET | `/api/v1/audit/activity-logs` | Super Admin, Admin Utama, Admin Kota, Audit |
+| GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
+| GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
+| POST | `/api/v1/settings/api-keys/{id}/revoke` | Super Admin & Admin Utama |
+| POST | `/api/v1/settings/backup` | Super Admin & Admin Utama |
+| GET | `/api/v1/settings/backup/history` | Super Admin & Admin Utama |
+| POST | `/api/v1/settings/restore` | Super Admin & Admin Utama (konfirmasi `RESTORE`) |
+
+**Modul & aturan keamanan:**
+- `app/core/security.py` — JWT HS256 (issuer + expiry), generate/hash API key SHA-256, `compare_digest`, masking rahasia.
+- `app/services/encryption.py` — AES-256-GCM (kunci turunan SHA-256 dari `APP_MASTER_ENCRYPTION_KEY`), varian bytes untuk backup.
+- `app/api/deps.py` — `get_current_user`, `require_roles`, `require_permission` (checklist Admin Kota), `require_unit_scope` (Admin OPD), `maintenance_guard`, `ensure_period_within_max`, `require_api_key(scope)`.
+- `app/services/audit.py` — `log_activity()` append-only; semua aksi krusial tercatat.
+- `app/services/backup.py` — `pg_dump` → ZIP → AES-GCM (`*.zip.enc`) + checksum SHA-256; restore via `psql` dengan konfirmasi.
+- Global exception handler: `{ "detail": ..., "code": ... }` konsisten.
+- Guard produksi: `FIREBASE_MOCK_MODE=true` + `APP_ENV=production` → **aplikasi menolak start**.
+
+**Perubahan konfigurasi (`.env.example`):** `FIREBASE_MOCK_MODE`, `MOCK_USER_*`, `JWT_ALGORITHM`, `JWT_ISSUER`, `APP_MASTER_ENCRYPTION_KEY`, `MAX_PERIOD_DEFAULT`, `MAINTENANCE_MODE_DEFAULT`, `BACKUP_RETENTION_DAYS`, `PG_RESTORE_PATH`.
+
+**Catatan untuk Phase 4:** gunakan `require_api_key("pencairan:read")` untuk endpoint `/api/v1/external/pencairan/*`; `log_api_access()` sudah tersedia. Calculation Engine cukup memanggil `ensure_period_within_max()` + cek Hard-Lock PTKP (`ptkp_annual_locks`).
 
 ## Phase 4: Master Data Backend, Calculation Engine, Penetapan Pencairan, & Export/Print Engine
 - [ ] **4.1** Implementasi connector placeholder **API Penerima TPP** (`.env` configurable + mock mode untuk pengujian lokal).

@@ -4,16 +4,28 @@
 # ============================================================
 
 # --- Web framework ---
-fastapi==0.115.6
+fastapi==0.168.0
 uvicorn[standard]==0.34.0
 python-multipart==0.0.20
 
 # --- Validasi & konfigurasi ---
-pydantic==2.10.4
-pydantic-settings==2.7.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
 python-dotenv==1.0.1
+email-validator==2.2.0
 
 # --- Database (Phase 2) ---
 sqlalchemy[asyncio]==2.0.36
 asyncpg==0.30.0
 alembic==1.14.0
+
+# --- Autentikasi & keamanan ---
+firebase-admin==7.8.0
+PyJWT==2.15.1
+cryptography==51.0.1
+
+# --- HTTP client (Telegram Bot, API Penerima TPP) ---
+httpx==0.29.0
+
+# --- Excel (Phase 4) ---
+openpyxl==3.1.5
