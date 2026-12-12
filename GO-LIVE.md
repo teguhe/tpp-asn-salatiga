@@ -129,6 +129,20 @@ Target: **0 FAIL**; seluruh WARN ditinjau & didokumentasikan.
 | 11 | Maintenance | Aktifkan maintenance | Operasi tulis ditolak |
 | 12 | Backup | Setting → Buat Backup | File `.zip.enc` + checksum |
 
+### 5.3 Dry-run otomatis (gladi bersih)
+
+```bash
+docker compose exec backend python -m scripts.dry_run_go_live --periode 2026-12
+```
+
+Skrip membuat OPD uji `DRY-RUN`, menjalankan **11 langkah**: parameter periode →
+master OPD → PTKP + Hard-Lock → data pendukung → Generate → Proses Hitung →
+Lock → Penetapan Pencairan → Outbound API → Revoke → Cetak F4, lalu
+**membersihkan seluruh data uji** (audit trail tetap tersimpan).
+
+Target: **11 langkah PASS, 0 gagal**. Jalankan minimal sekali di staging
+sebelum rilis produksi.
+
 ---
 
 ## 6. Rilis

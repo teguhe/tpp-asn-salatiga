@@ -161,6 +161,17 @@ cd ..\backend
 Smoke test memeriksa **Dashboard, daftar Pengajuan, detail Pengajuan (input & total),
 Monitoring, dan PTKP**, lalu menyimpan screenshot di `backend/artifacts/ui-preview/`.
 
+### Dry-Run Go-Live
+
+```powershell
+cd backend
+.\.venv\Scripts\python -m scripts.dry_run_go_live --periode 2026-12
+```
+
+Mensimulasikan 11 langkah go-live (master → PTKP → generate → hitung → lock →
+penetapan → outbound → revoke → cetak F4) pada OPD uji `DRY-RUN`, lalu
+membersihkan seluruh data uji. Detail prosedur rilis ada di [`GO-LIVE.md`](GO-LIVE.md).
+
 ---
 
 ## Alur Kerja Git
