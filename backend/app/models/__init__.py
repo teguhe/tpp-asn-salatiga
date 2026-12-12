@@ -29,6 +29,7 @@ from app.models.system import (
     MasterTppTariff,
     SystemSetting,
 )
+from app.models.tpp_besaran import JENIS_JABATAN_BESARAN, MasterTppBesaran
 from app.models.user import USER_ROLES, User
 
 __all__ = [
@@ -39,6 +40,7 @@ __all__ = [
     "Base",
     "CalculationParameter",
     "JSONBType",
+    "JENIS_JABATAN_BESARAN",
     "MasterDisciplinaryAction",
     "MasterLeave",
     "MasterNrb",
@@ -50,6 +52,7 @@ __all__ = [
     "MasterSalary",
     "MasterSpecialFinalTpp",
     "MasterTerBracket",
+    "MasterTppBesaran",
     "MasterTppRecipient",
     "MasterTppTariff",
     "PencairanApproval",

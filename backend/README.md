@@ -110,12 +110,29 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | GET | `/api/v1/settings/users` | Super Admin & Admin Utama |
 | GET/PATCH | `/api/v1/settings/users/{user_id}` | Super Admin & Admin Utama |
 | GET | `/api/v1/audit/activity-logs` | Super Admin, Admin Utama, Admin Kota, Audit |
+| GET | `/api/v1/masters/tpp-besaran` | Authenticated |
+| GET | `/api/v1/masters/tpp-besaran/summary` | Authenticated |
+| POST | `/api/v1/masters/tpp-besaran` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`) |
+| PUT | `/api/v1/masters/tpp-besaran/{besaran_id}` | Super Admin, Admin Utama, Admin Kota |
+| PATCH | `/api/v1/masters/tpp-besaran/bulk` | Super Admin, Admin Utama, Admin Kota |
+| DELETE | `/api/v1/masters/tpp-besaran/{besaran_id}` | Super Admin, Admin Utama, Admin Kota |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |
 | POST | `/api/v1/settings/backup` | Super Admin & Admin Utama |
 | GET | `/api/v1/settings/backup/history` | Super Admin & Admin Utama |
 | POST | `/api/v1/settings/restore` | Super Admin & Admin Utama (konfirmasi `RESTORE`) |
+
+## Skema Database
+
+26 tabel aplikasi (25 tabel DDL `prd.md` §7 + `master_tpp_besaran`). Migrasi
+berantai: `0001_core` → `0002_master` → `0003_pengajuan` → `0004_besaran`.
+
+Tambahan terbaru:
+
+| Tabel | Fungsi |
+| :--- | :--- |
+| `master_tpp_besaran` | Besaran TPP **bulanan** per OPD/unit/jabatan — 3 jenis jabatan (STRUKTURAL/FUNGSIONAL/PELAKSANA), 4 komponen reguler + 4 komponen tambahan |
 
 ## Keamanan
 

@@ -4,9 +4,9 @@ Aplikasi web enterprise untuk **menghitung, memverifikasi, menetapkan pencairan,
 
 Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja (DK 30%), Jasa Pelayanan BLUD, Zakat, PPh 21 (TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17, PPh 21 Final, dan PPh 21 DTP), Iuran BPJS Kesehatan (1% PPU dan 4% APBD), serta layanan **Outbound REST API** berbasis data pencairan resmi yang telah ditetapkan oleh Admin OPD.
 
-> **Status:** **Phase 1, 2 & 3 selesai** — monorepo, Docker Compose, design system *Salatiga Civic Ledger*, komponen grid high-density, App Shell 7 fitur wajib, i18n, stylesheet cetak F4, **skema database 25 tabel + migrasi Alembic**, serta **backend keamanan**: login Firebase/Google, RBAC 5 role, guard maintenance & periode maksimal, audit trail, setting (periode maksimal/Telegram/parameter/pengguna), API Key Outbound, dan backup terenkripsi. Lanjut ke Phase 4 (Master Importer, PTKP Hard-Lock, Calculation Engine, Penetapan Pencairan, PDF F4) sesuai [`tasks.md`](tasks.md).
+> **Status:** **Phase 1–3 selesai + progres Phase 4** — monorepo, Docker Compose, design system *Salatiga Civic Ledger*, komponen grid high-density, App Shell 7 fitur wajib, i18n, stylesheet cetak F4, **skema database + migrasi Alembic**, **backend keamanan** (Firebase/Google, RBAC 5 role, guard, audit trail, setting, API Key, backup terenkripsi), serta **Master Besaran TPP bulanan** (backend API + form frontend) dan **template Excel `master_tpp_tariffs`**. Lanjut Phase 4 (PTKP Hard-Lock, Calculation Engine, Penetapan Pencairan, PDF F4) sesuai [`tasks.md`](tasks.md).
 >
-> **Verifikasi terkini:** `pytest` **59 lulus**, `ruff` 0 error, `vite build` sukses, `tsc --noEmit` 0 error.
+> **Verifikasi terkini:** backend **100 test lulus** + `ruff` 0 error; frontend **17 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses.
 >
 > ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** sudah di-seed (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json).
 >

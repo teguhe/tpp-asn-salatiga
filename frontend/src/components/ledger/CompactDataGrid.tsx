@@ -32,6 +32,16 @@ function SortIndicator({ direction }: { direction: false | 'asc' | 'desc' }) {
   return <ArrowUpDown className="h-3 w-3 shrink-0 opacity-40" aria-hidden="true" />;
 }
 
+export interface CompactPaginationProps {
+  pageIndex: number;
+  pageSize: number;
+  pageCount: number;
+  totalRows: number;
+  pageSizeOptions?: number[];
+  onPageIndexChange: (index: number) => void;
+  onPageSizeChange: (size: number) => void;
+}
+
 export interface CompactDataGridProps<TData> {
   /** Seluruh baris data (pagination ditangani internal). */
   data: TData[];
@@ -50,6 +60,11 @@ export interface CompactDataGridProps<TData> {
   onRowClick?: (row: TData) => void;
   getRowClassName?: (row: TData) => string | undefined;
   getRowId?: (row: TData) => string;
+  /**
+   * Mode paginasi server-side: data diasumsikan sudah satu halaman.
+   * Bila diisi, pagination internal dinonaktifkan.
+   */
+  manualPagination?: CompactPaginationProps;
 }
 
 /**
@@ -74,6 +89,7 @@ export function CompactDataGrid<TData>({
   onRowClick,
   getRowClassName,
   getRowId,
+  manualPagination,
 }: CompactDataGridProps<TData>) {
   const { t } = useTranslation();
   const isPrinting = usePrintMode();
@@ -91,6 +107,8 @@ export function CompactDataGrid<TData>({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: getRowId ? (originalRow) => getRowId(originalRow) : undefined,
+    manualPagination: Boolean(manualPagination),
+    pageCount: manualPagination?.pageCount,
     defaultColumn: { size: 160, minSize: 56 },
   });
 
@@ -105,8 +123,16 @@ export function CompactDataGrid<TData>({
   }
 
   // Saat mencetak, render seluruh baris terfilter (prd.md §4.7).
-  const rows = isPrinting ? table.getPrePaginationRowModel().rows : table.getRowModel().rows;
-  const allRows = table.getPrePaginationRowModel().rows.map((row) => row.original);
+  const rows = isPrinting
+    ? table.getPrePaginationRowModel().rows
+    : manualPagination
+      ? table.getCoreRowModel().rows
+      : table.getRowModel().rows;
+
+  const allRows = (
+    manualPagination ? table.getCoreRowModel() : table.getPrePaginationRowModel()
+  ).rows.map((row) => row.original);
+
   const footerContent = typeof footer === 'function' ? footer(allRows) : footer;
 
   if (isLoading) {
@@ -235,7 +261,17 @@ export function CompactDataGrid<TData>({
         </table>
       </div>
 
-      {isPrinting ? null : (
+      {isPrinting ? null : manualPagination ? (
+        <Pagination
+          pageIndex={manualPagination.pageIndex}
+          pageSize={manualPagination.pageSize}
+          pageCount={Math.max(manualPagination.pageCount, 1)}
+          totalRows={manualPagination.totalRows}
+          pageSizeOptions={manualPagination.pageSizeOptions ?? pageSizeOptions}
+          onPageIndexChange={manualPagination.onPageIndexChange}
+          onPageSizeChange={manualPagination.onPageSizeChange}
+        />
+      ) : (
         <Pagination
           pageIndex={table.getState().pagination.pageIndex}
           pageSize={table.getState().pagination.pageSize}

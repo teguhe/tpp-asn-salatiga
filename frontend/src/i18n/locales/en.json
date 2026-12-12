@@ -39,6 +39,7 @@
       "masterBulanan": "Monthly Master Data",
       "ptkp": "Annual PTKP",
       "masterKhusus": "Special Final Income Tax",
+      "besaranTpp": "TPP Amounts Master",
       "monitoring": "Monitoring",
       "activityLog": "Activity Log",
       "exportData": "Data Export",
@@ -129,6 +130,63 @@
       "grid": "Grid components: LedgerPanel, DockedToolbar, CompactDataGrid, SelectionDataGrid",
       "feedback": "Floating toast, About App modal, destructive confirmation modal",
       "print": "F4 print stylesheet (215mm × 330mm)"
+    }
+  },
+  "besaran": {
+    "title": "TPP Amounts Master",
+    "description": "Manage monthly TPP amounts per OPD, unit, and position: 4 regular components (Workload, Work Performance, Work Conditions, Professional Scarcity) and 4 additional components.",
+    "periode": "Period",
+    "readWrite": "Edit Mode",
+    "readOnly": "Read Only",
+    "panelTitle": "TPP Amounts — {{jenis}}",
+    "searchPlaceholder": "Search OPD/unit/position code…",
+    "add": "Add Amount",
+    "save": "Save Changes",
+    "discard": "Discard Changes",
+    "refresh": "Reload",
+    "delete": "Delete",
+    "deleteTitle": "Delete TPP Amount",
+    "deleteMessage": "Row {{key}} will be permanently deleted and cannot be restored.",
+    "dirty": "{{count}} changed rows",
+    "saved": "{{count}} rows saved successfully",
+    "created": "TPP amount created successfully",
+    "deleted": "TPP amount deleted successfully",
+    "loadError": "Failed to load TPP amounts.",
+    "empty": "No amounts for this period & position type yet.",
+    "tabs": {
+      "STRUKTURAL": "Structural",
+      "FUNGSIONAL": "Functional",
+      "PELAKSANA": "Implementing"
+    },
+    "columns": {
+      "no": "No",
+      "kodeOpd": "OPD Code",
+      "kodeUnit": "Unit Code",
+      "kodeJabatan": "Position Code",
+      "beban_kerja": "Workload",
+      "prestasi_kerja": "Work Performance",
+      "kondisi_kerja": "Work Conditions",
+      "kelangkaan_profesi": "Professional Scarcity",
+      "tambahan_beban_kerja": "Add. Workload",
+      "tambahan_prestasi_kerja": "Add. Performance",
+      "tambahan_kondisi_kerja": "Add. Conditions",
+      "tambahan_kelangkaan_profesi": "Add. Scarcity",
+      "total": "Total",
+      "aksi": "Actions"
+    },
+    "form": {
+      "titleCreate": "Add TPP Amount — {{jenis}}",
+      "kodeOpd": "OPD Code",
+      "kodeUnit": "Unit Code",
+      "kodeJabatan": "Position Code",
+      "reguler": "Regular Components",
+      "tambahan": "Additional Components",
+      "save": "Save"
+    },
+    "summary": {
+      "reguler": "Regular",
+      "tambahan": "Additional",
+      "grandTotal": "Grand Total"
     }
   },
   "preview": {

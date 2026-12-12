@@ -39,6 +39,7 @@
       "masterBulanan": "Master Data Bulanan",
       "ptkp": "PTKP Tahunan",
       "masterKhusus": "Master Khusus PPh Final",
+      "besaranTpp": "Master Besaran TPP",
       "monitoring": "Monitoring",
       "activityLog": "Log Aktivitas",
       "exportData": "Export Data",
@@ -129,6 +130,63 @@
       "grid": "Komponen grid: LedgerPanel, DockedToolbar, CompactDataGrid, SelectionDataGrid",
       "feedback": "Floating toast, modal About App, modal konfirmasi destruktif",
       "print": "Stylesheet cetak F4 (215mm × 330mm)"
+    }
+  },
+  "besaran": {
+    "title": "Master Besaran TPP",
+    "description": "Kelola besaran TPP bulanan per OPD, unit, dan jabatan: 4 komponen reguler (Beban Kerja, Prestasi Kerja, Kondisi Kerja, Kelangkaan Profesi) serta 4 komponen tambahan.",
+    "periode": "Periode",
+    "readWrite": "Mode Edit",
+    "readOnly": "Hanya Baca",
+    "panelTitle": "Besaran TPP — {{jenis}}",
+    "searchPlaceholder": "Cari kode OPD/unit/jabatan…",
+    "add": "Tambah Besaran",
+    "save": "Simpan Perubahan",
+    "discard": "Batalkan Perubahan",
+    "refresh": "Muat Ulang",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus Besaran TPP",
+    "deleteMessage": "Baris {{key}} akan dihapus permanen dan tidak dapat dikembalikan.",
+    "dirty": "{{count}} baris berubah",
+    "saved": "{{count}} baris berhasil disimpan",
+    "created": "Besaran TPP berhasil ditambahkan",
+    "deleted": "Besaran TPP berhasil dihapus",
+    "loadError": "Gagal memuat data besaran TPP.",
+    "empty": "Belum ada besaran untuk periode & jenis jabatan ini.",
+    "tabs": {
+      "STRUKTURAL": "Struktural",
+      "FUNGSIONAL": "Fungsional",
+      "PELAKSANA": "Pelaksana"
+    },
+    "columns": {
+      "no": "No",
+      "kodeOpd": "Kode OPD",
+      "kodeUnit": "Kode Unit",
+      "kodeJabatan": "Kode Jabatan",
+      "beban_kerja": "Beban Kerja",
+      "prestasi_kerja": "Prestasi Kerja",
+      "kondisi_kerja": "Kondisi Kerja",
+      "kelangkaan_profesi": "Kelangkaan Profesi",
+      "tambahan_beban_kerja": "Tamb. Beban Kerja",
+      "tambahan_prestasi_kerja": "Tamb. Prestasi Kerja",
+      "tambahan_kondisi_kerja": "Tamb. Kondisi Kerja",
+      "tambahan_kelangkaan_profesi": "Tamb. Kelangkaan",
+      "total": "Total",
+      "aksi": "Aksi"
+    },
+    "form": {
+      "titleCreate": "Tambah Besaran TPP — {{jenis}}",
+      "kodeOpd": "Kode OPD",
+      "kodeUnit": "Kode Unit",
+      "kodeJabatan": "Kode Jabatan",
+      "reguler": "Komponen Reguler",
+      "tambahan": "Komponen Tambahan",
+      "save": "Simpan"
+    },
+    "summary": {
+      "reguler": "Reguler",
+      "tambahan": "Tambahan",
+      "grandTotal": "Grand Total"
     }
   },
   "preview": {

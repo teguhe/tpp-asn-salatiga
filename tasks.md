@@ -115,6 +115,8 @@
 ## Phase 4: Master Data Backend, Calculation Engine, Penetapan Pencairan, & Export/Print Engine
 
 > **Progres awal (sebagian 4.2):** template Excel `master_tpp_tariffs` sudah dibuat — `backend/templates/master_tpp_tariffs_template.xlsx` (13 kolom, 5 baris contoh, dropdown validasi, sheet Petunjuk & Referensi) + generator `python -m scripts.generate_templates` + parser/validator `read_master_tpp_tariffs_rows()` + 12 test. Siap diisi data resmi SK 491/2025.
+>
+> **Master Besaran TPP (permintaan pengguna):** form besaran TPP **bulanan** per OPD/unit/jabatan sudah dibuat — tabel `master_tpp_besaran` + migrasi `0004_besaran`, API `/api/v1/masters/tpp-besaran` (list, summary, create, update, bulk upsert, delete), dan halaman frontend `/master/besaran-tpp` (tab Struktural/Fungsional/Pelaksana, inline edit 8 komponen, simpan massal, ringkasan total, RBAC + audit trail). Backend 15 test + frontend 15 test.
 - [ ] **4.1** Implementasi connector placeholder **API Penerima TPP** (`.env` configurable + mock mode untuk pengujian lokal).
 - [ ] **4.2** Implementasi **Template Generator & Bulk Importer** (`.xlsx`/`.xls` dengan header & baris contoh) untuk seluruh Master Data bulanan, PTKP, dan Master Khusus PPh 21 Final (Penerima TPP tetap via Pull API), lengkap dengan validasi baris & pesan error detail.
 - [ ] **4.3** Implementasi backend **PTKP Tahunan**: Import Excel, endpoint `Lock PTKP` (wajib `statement_accepted = true`), penolakan update/delete pasca-lock, endpoint `Insert-Only` ASN baru, serta gatekeeper di proses Generate & Hitung.

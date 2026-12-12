@@ -8,6 +8,7 @@ import {
   Activity,
   BarChart3,
   ClipboardCheck,
+  Coins,
   Database,
   FileDown,
   FileSpreadsheet,
@@ -84,6 +85,13 @@ export const MENU_GROUPS: MenuGroup[] = [
     key: 'master',
     labelKey: 'nav.groups.master',
     items: [
+      {
+        key: 'besaranTpp',
+        labelKey: 'nav.items.besaranTpp',
+        path: '/master/besaran-tpp',
+        icon: Coins,
+        phase: 4,
+      },
       {
         key: 'masterBulanan',
         labelKey: 'nav.items.masterBulanan',
