@@ -1,0 +1,72 @@
+# Implementation Task Breakdown (`tasks.md`)
+## Aplikasi e-TPP ASN Pemerintah Kota Salatiga
+
+---
+
+## Phase 1: Inisialisasi Proyek, Docker AlmaLinux, & Fondasi Design System (`design.md`)
+- [ ] **1.1** Buat struktur monorepo (`/backend`, `/frontend`, `/docker`, `.env.example`, `docker-compose.yml` untuk FastAPI dan Nginx+Vite build di AlmaLinux yang terhubung ke database eksternal non-Docker).
+- [ ] **1.2** Inisialisasi proyek Frontend (React + Vite + TypeScript + Tailwind CSS + TanStack Table + React Query + `react-i18next` + Lucide React + Firebase SDK).
+- [ ] **1.3** Konfigurasi font **Inter** dan **JetBrains Mono** (`tabular-nums`), serta definisikan seluruh CSS Variables Light Mode & Dark Mode persis sesuai `design.md` (termasuk script anti-FOUC di `index.html`).
+- [ ] **1.4** Bangun komponen dasar bergaya Impeccable high-density ledger: `LedgerPanel`, `DockedToolbar`, `CompactDataGrid` (sticky header, frozen columns, baris `32px`, footer summary, serta pagination wajib di setiap tabel), `SelectionDataGrid` (checkbox Select All/Partial + sticky live summary bar + pagination), `Badge`, dan `SkeletonTable`.
+- [ ] **1.5** Bangun App Shell wajib: **Collapsible Sidebar** (desktop icon-only + mobile drawer), **Top Navbar** dengan selector **ID/EN**, **Dark/Light Toggle**, dan **Google User Profile Dropdown** (foto Google, nama, email, About App, tombol **Sign Out** paling bawah).
+- [ ] **1.6** Bangun **About App Modal** (versi, build, regulasi, kredit: Teguh Prasetyo, `teguhe@gmail.com`, `@teguhe`), **Floating Toast Notification System**, dan **Destructive Confirmation Modal** (tombol merah).
+- [ ] **1.7** Siapkan stylesheet **`@media print` khusus F4 (`215mm × 330mm`)** sesuai `design.md`.
+
+## Phase 2: Skema Database PostgreSQL, Migrasi Alembic, & Seeding Regulasi
+- [ ] **2.1** Inisialisasi proyek Backend FastAPI (struktur modular: `core/`, `models/`, `schemas/`, `services/`, `api/v1/`).
+- [ ] **2.2** Buat seluruh model SQLAlchemy 2.0 dan migrasi Alembic sesuai DDL di `prd.md` (`users`, `system_settings`, `calculation_parameters`, `master_opd`, `master_tpp_tariffs`, master bulanan, `ptkp_annual_locks`, `master_ptkp_annual`, `master_special_final_tpp`, `pengajuan_master`, `pengajuan_detail`, `api_keys`, `api_access_logs`, `activity_logs`, `backup_logs`).
+- [ ] **2.3** Buat seeder data regulasi 2026:
+  - Tabel tarif **TER PPh 21** (Kategori A, B, C — PP 58/2023) & bracket Pasal 17 UU HPP.
+  - Tarif **Basic & Besaran TPP 2026** dari SK Wali Kota No. 800.1.12/491/2025 (Lampiran I PNS, Lampiran II PPPK Penuh Waktu, Lampiran III TPP Tambahan — gunakan nominal `besaran_tpp` tetap agar bebas typo baris Inspektorat).
+  - Setting default awal (`max_period = '2027-12'`, `maintenance_mode = false`) & parameter default SE TPP 2026.
+- [ ] **2.4** Implementasikan skema multi-riwayat pengajuan (`batch_no`, `jenis_pengajuan` pada `pengajuan_master`) serta tabel **`pencairan_approvals`** dan **`pencairan_approval_items`** lengkap dengan partial unique index `uq_active_pencairan_periode_nip`.
+
+## Phase 3: Autentikasi Firebase, RBAC, Audit Trail, & Core Settings Backend
+- [ ] **3.1** Implementasi endpoint `/auth/google-login` dengan verifikasi Firebase Admin SDK, sinkronisasi `photo_url`, dan aturan otomatis `teguhe@gmail.com` → `super_admin` aktif.
+- [ ] **3.2** Implementasi dependency RBAC (`require_roles`, `require_permission` untuk custom menu Admin Kota, validasi kepemilikan `unit_id` untuk Admin OPD), guard **Maintenance Mode**, dan guard **Periode Maksimal**.
+- [ ] **3.3** Implementasi service **Activity Logger (Audit Trail)** & endpoint `/audit/activity-logs`.
+- [ ] **3.4** Implementasi endpoint Setting:
+  - `Periode Maksimal` (**Super Admin only**).
+  - `Notifikasi Telegram` (**Super Admin only**, enkripsi bot token, helper async kirim alert, endpoint test send).
+  - `Master Pengguna` (ubah role, `unit_id`, checklist akses menu, aktif/nonaktif).
+  - `Parameter Perhitungan` per periode (TL1–TL4, PSW1–PSW4, TMK, Hukdis 1–3, Cuti Sakit %, NRB % + toggle, Tanggal Aktif ASN, Batas Atas BPJS, kebijakan THR/13).
+- [ ] **3.5** Implementasi **Outbound API Key Management** (generate hash SHA-256, terikat `owner_email`, `expires_at`, scopes `tpp:read` & `pencairan:read`, revoke) dan middleware validasi `X-API-Key` + pencatatan `api_access_logs`.
+- [ ] **3.6** Implementasi **Encrypted Backup (`pg_dump` + ZIP + AES-256-GCM)**, **Restore Database**, dan **Maintenance Mode** (khusus `super_admin` & `admin_utama`).
+
+## Phase 4: Master Data Backend, Calculation Engine, Penetapan Pencairan, & Export/Print Engine
+- [ ] **4.1** Implementasi connector placeholder **API Penerima TPP** (`.env` configurable + mock mode untuk pengujian lokal).
+- [ ] **4.2** Implementasi **Template Generator & Bulk Importer** (`.xlsx`/`.xls` dengan header & baris contoh) untuk seluruh Master Data bulanan, PTKP, dan Master Khusus PPh 21 Final (Penerima TPP tetap via Pull API), lengkap dengan validasi baris & pesan error detail.
+- [ ] **4.3** Implementasi backend **PTKP Tahunan**: Import Excel, endpoint `Lock PTKP` (wajib `statement_accepted = true`), penolakan update/delete pasca-lock, endpoint `Insert-Only` ASN baru, serta gatekeeper di proses Generate & Hitung.
+- [ ] **4.4** Implementasi **Calculation Engine** presisi `Decimal` (per baris `NIP` untuk campuran TER Bulanan & Akhir Periode Pajak dalam satu pengajuan, plus cek *lock* periode sebelumnya ketat untuk Admin OPD dan *bypass* peringatan untuk Super Admin/Admin Utama):
+  - Pagu TPP 4 kriteria + Tambahan SK 491 + proteksi 80% ganda PPPK + Cuti Sakit + selisih Jasa Pelayanan BLUD.
+  - KPT-PRK (70%) & KPT-DK (30%) berbasis parameter periode, termasuk potongan kehadiran < 50% hari kerja (misal 40% → 10%, 30% → 20%) yang hanya memotong komponen Disiplin Kerja.
+  - PPh 21 TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17 (agregasi Jan–bulan akhir + Kelebihan Bayar), dan PPh 21 Final Jasa Pelayanan.
+  - BPJS Kesehatan 1% PPU & 4% APBD dengan plafon batas atas dan pengurangan basis gaji.
+  - Mode khusus periode `13` (TPP THR — acuan Feb) & `14` (TPP 13 — acuan Mei): proporsional `n/12` PPPK, bebas BPJS, PPh 21 DTP.
+- [ ] **4.5** Implementasi modul terpisah **Master Khusus PPh 21 Final** (`Plt./Plh./Penjabat 20%`, `Tugas Belajar Beasiswa`, `PNS Penugasan`) + kalkulasi PPh Final + cetak PDF F4 **Lampiran C.1**.
+- [ ] **4.6** Implementasi Proses **Generate Data** (`pengajuan_master` multi-batch & `pengajuan_detail`), Lock/Unlock pengajuan (dengan trigger notifikasi Telegram), simpan input detail Admin OPD, dan eksekusi hitung + snapshot.
+- [ ] **4.7** Implementasi **PDF F4 Generator** (Lampiran B.1–B.6, C.1, Bukti Penetapan Pencairan, dan Export Disiplin) dan **Excel Exporter** (Pemindahbukuan Bank, Nominal TPP Bruto, dan Disiplin Kinerja).
+- [ ] **4.8** Implementasi endpoint **Dashboard Summary** dan **Monitoring** (TPP per bulan, PPh 21, BPJS Kesehatan).
+- [ ] **4.9** Implementasi Modul **Penetapan Pencairan TPP** (`/pencairan/history-options`, `/pencairan/approve` dengan validasi anti-ganda + snapshot immutable + auto-lock, `/pencairan/approvals`, `/pencairan/{id}/revoke` + Telegram alert) dan **Outbound REST API** (`/api/v1/external/pencairan/summary` & `/api/v1/external/pencairan/items`, strictly reading `is_active_approved = TRUE`).
+
+## Phase 5: Implementasi Halaman Frontend (Sesuai `design.md`)
+- [ ] **5.1** Halaman **Login Google** & layar **Maintenance Mode** + layar **Menunggu Aktivasi Akun**.
+- [ ] **5.2** Halaman **Dashboard** dengan **Executive Context Header Strip** (sapaan personal + deskripsi aplikasi), 4 KPI Sistem (Jumlah User, Jumlah Periode, Periode Awal, Periode Akhir), statistik TPP/Pajak/BPJS, dan progres pengajuan & pencairan OPD.
+- [ ] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
+- [ ] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
+- [ ] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
+- [ ] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
+- [ ] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
+- [ ] **5.8** Halaman **Setting**:
+  - Tab `Periode Maksimal` & `Notifikasi Telegram` (hanya dirender & diakses `super_admin`).
+  - Tab `Parameter Perhitungan`, `Setting Umum`, `Master Pengguna` (checklist custom menu Admin Kota + toggle aktif).
+  - Tab `Manajemen API Key Outbound` (by email + expired + scopes `tpp:read`/`pencairan:read` + modal reveal key sekali + tabel Log Akses API).
+  - Tab `Backup Terenkripsi, Restore & Maintenance Mode` (Super Admin & Admin Utama, dengan Destructive Modal).
+- [ ] **5.9** Lengkapi seluruh kunci bahasa di `locales/id.json` dan `locales/en.json`.
+- [ ] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
+
+## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux
+- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
+- [ ] **6.2** Tulis test integrasi keamanan RBAC, **Penetapan Pencairan** (Select All/Partial, blokir double-approve 1 NIP/periode, revoke & re-approve, isolasi Outbound REST API hanya baca `APPROVED`), Periode Maksimal, PTKP Hard-Lock, Super Admin exclusive routes, dan Outbound API Key expiry + logging.
+- [ ] **6.3** Uji cetak visual (`@media print` & PDF download) ukuran kertas **F4 (`215mm × 330mm`)** untuk Lampiran B.1–B.6, C.1, Bukti Penetapan Pencairan, dan Disiplin Kinerja.
+- [ ] **6.4** Uji `docker compose up --build` (multi-stage build, healthcheck FastAPI/Nginx & koneksi ke database eksternal) dan tulis panduan deployment `README-DEPLOY.md` khusus VPS AlmaLinux (termasuk firewalld, akses host database eksternal, & SELinux volume flags `:Z`).

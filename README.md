@@ -1,0 +1,103 @@
+# e-TPP ASN Pemerintah Kota Salatiga
+
+Aplikasi web enterprise untuk **menghitung, memverifikasi, menetapkan pencairan, memantau, mencetak, dan mengekspor** Tambahan Penghasilan Pegawai (TPP) bulanan, TPP THR, dan TPP Gaji ke-13 bagi PNS, CPNS, serta PPPK Penuh Waktu di lingkungan Pemerintah Kota Salatiga.
+
+Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja (DK 30%), Jasa Pelayanan BLUD, Zakat, PPh 21 (TER Bulanan, Rekonsiliasi Akhir Periode Pasal 17, PPh 21 Final, dan PPh 21 DTP), Iuran BPJS Kesehatan (1% PPU dan 4% APBD), serta layanan **Outbound REST API** berbasis data pencairan resmi yang telah ditetapkan oleh Admin OPD.
+
+> **Status:** Tahap inisialisasi repository — fondasi monorepo belum dibangun. Lihat [`tasks.md`](tasks.md) untuk peta jalan Phase 1–6.
+
+---
+
+## Dasar Regulasi
+
+| Regulasi | Keterangan |
+| :--- | :--- |
+| Peraturan Wali Kota Salatiga No. 1 Tahun 2025 | Pemberian TPP ASN |
+| Keputusan Wali Kota No. 800.1.12/491/2025 | Basic dan Besaran TPP ASN Tahun 2026 |
+| Surat Edaran Wali Kota No. 800.1.10.3/1274 | Teknis Pelaksanaan Pemberian TPP ASN Tahun 2026 |
+| Peraturan Pemerintah No. 9 Tahun 2026 | Pemberian THR dan Gaji Ketiga Belas Tahun 2026 |
+
+---
+
+## Tech Stack
+
+| Lapisan | Teknologi |
+| :--- | :--- |
+| **Frontend** | React 18 + TypeScript, Vite, Tailwind CSS, TanStack Table v8, React Query, Lucide Icons, `react-i18next` |
+| **Backend** | Python 3.12, FastAPI, SQLAlchemy 2.0 (Async), Alembic, Pydantic v2 |
+| **Database** | PostgreSQL 16 (eksternal, non-Docker) |
+| **Autentikasi** | Google Sign-In + Firebase Authentication (`firebase-admin`) |
+| **Import/Export & Cetak** | `openpyxl`, PDF server (WeasyPrint), `@media print` F4 (215mm × 330mm) |
+| **Enkripsi Backup** | `cryptography` (AES-256-GCM) |
+| **Deployment** | Docker & Docker Compose pada VPS AlmaLinux |
+
+---
+
+## Struktur Monorepo (Rencana)
+
+```text
+tpp-asn-salatiga/
+├── backend/            # FastAPI + SQLAlchemy + Alembic
+│   ├── app/
+│   │   ├── core/       # config, security, dependencies
+│   │   ├── models/     # model SQLAlchemy 2.0
+│   │   ├── schemas/    # Pydantic v2
+│   │   ├── services/   # calculation engine, PDF, backup, dll.
+│   │   └── api/v1/     # router REST
+│   └── tests/
+├── frontend/           # React + Vite + TypeScript + Tailwind
+│   └── src/
+├── docker/             # Dockerfile backend & frontend (Nginx)
+├── docker-compose.yml
+├── .env.example
+├── prd.md              # Product Requirements Document
+├── design.md           # Design system & UI/UX
+├── agents.md           # Aturan peran & engineering rules
+└── tasks.md            # Task breakdown Phase 1–6
+```
+
+---
+
+## Dokumentasi
+
+| Dokumen | Isi |
+| :--- | :--- |
+| [`prd.md`](prd.md) | Spesifikasi bisnis, RBAC, calculation engine, skema database, kontrak API |
+| [`design.md`](design.md) | Design tokens, tipografi, komponen UI wajib, print F4 |
+| [`agents.md`](agents.md) | Peran agen, aturan non-negotiable, protokol handoff |
+| [`tasks.md`](tasks.md) | Urutan pekerjaan Phase 1–6 |
+| [`step-by-step-prompts.md`](step-by-step-prompts.md) | Prompt eksekusi per fase |
+| [`initial-prompt.md`](initial-prompt.md) | Prompt bootstrapping sesi pertama |
+
+---
+
+## Prasyarat
+
+- Git 2.40+
+- Node.js 20+ & npm/pnpm
+- Python 3.12+
+- Docker & Docker Compose
+- Akses ke database PostgreSQL 16 eksternal
+
+---
+
+## Alur Kerja Git
+
+- Branch pengembangan utama: **`dev`**.
+- Branch `master` pada repository hanya berisi `LICENSE` (baseline awal).
+- **Setiap perubahan kode WAJIB di-commit dan di-push ke branch `dev`:**
+
+```bash
+git checkout dev
+git add -A
+git commit -m "feat: deskripsi perubahan"
+git push origin dev
+```
+
+- Repository lokal dikonfigurasi dengan `push.default = current`, sehingga `git push` dari branch `dev` otomatis menuju `origin/dev`.
+
+---
+
+## Lisensi
+
+Lihat [`LICENSE`](LICENSE).
