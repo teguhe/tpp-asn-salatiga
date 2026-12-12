@@ -73,6 +73,7 @@ tpp-asn-salatiga/
 | [`agents.md`](agents.md) | Peran agen, aturan non-negotiable, protokol handoff |
 | [`tasks.md`](tasks.md) | Urutan pekerjaan Phase 1–6 |
 | [`README-DEPLOY.md`](README-DEPLOY.md) | Panduan deployment VPS AlmaLinux: Docker Compose, PostgreSQL eksternal, TLS, backup, update, troubleshooting |
+| [`GO-LIVE.md`](GO-LIVE.md) | Checklist rilis produksi: prasyarat, urutan input master, skenario uji, rilis, rollback, monitoring, sign-off |
 | [`step-by-step-prompts.md`](step-by-step-prompts.md) | Prompt eksekusi per fase |
 | [`initial-prompt.md`](initial-prompt.md) | Prompt bootstrapping sesi pertama |
 

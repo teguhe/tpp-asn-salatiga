@@ -306,6 +306,8 @@ Rollback: `git checkout <commit-tag> && docker compose build && docker compose u
 
 ## 13. Referensi
 
+- [`GO-LIVE.md`](GO-LIVE.md) — checklist rilis produksi (prasyarat, urutan input master, skenario uji, sign-off).
+- `backend/scripts/check_go_live.py` — pemeriksaan kesiapan otomatis terhadap database.
 - `README.md` — gambaran produk & cara menjalankan lokal.
 - `backend/README.md` — kontrak endpoint, migrasi, dan service.
 - `tasks.md` — status pekerjaan per phase.
