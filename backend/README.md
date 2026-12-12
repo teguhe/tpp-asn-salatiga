@@ -148,6 +148,10 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | GET | `/api/v1/exports/bruto-xlsx` | Authenticated (TPP bruto per periode/OPD) |
 | GET | `/api/v1/exports/disiplin` | Authenticated (`format=xlsx\|pdf`) |
 | GET | `/api/v1/exports/special-final` | Authenticated (Lampiran C.1) |
+| GET | `/api/v1/dashboard/summary` | Authenticated (Executive Context + KPI + progres OPD) |
+| GET | `/api/v1/monitoring/tpp` | Authenticated (Admin OPD: unit sendiri) |
+| GET | `/api/v1/monitoring/pph21` | Authenticated |
+| GET | `/api/v1/monitoring/bpjs` | Authenticated |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |
