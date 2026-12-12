@@ -35,13 +35,34 @@
 **Catatan untuk Phase 2:** koneksi `DATABASE_URL` (asyncpg) serta inisialisasi engine/seeder disiapkan di `app/main.py::lifespan`. Firebase SDK belum diimpor (chunk `vendor-firebase` dihapus sampai Phase 3). Setiap teks UI baru wajib ditambahkan sinkron ke `id.json` & `en.json`.
 
 ## Phase 2: Skema Database PostgreSQL, Migrasi Alembic, & Seeding Regulasi
-- [ ] **2.1** Inisialisasi proyek Backend FastAPI (struktur modular: `core/`, `models/`, `schemas/`, `services/`, `api/v1/`).
-- [ ] **2.2** Buat seluruh model SQLAlchemy 2.0 dan migrasi Alembic sesuai DDL di `prd.md` (`users`, `system_settings`, `calculation_parameters`, `master_opd`, `master_tpp_tariffs`, master bulanan, `ptkp_annual_locks`, `master_ptkp_annual`, `master_special_final_tpp`, `pengajuan_master`, `pengajuan_detail`, `api_keys`, `api_access_logs`, `activity_logs`, `backup_logs`).
-- [ ] **2.3** Buat seeder data regulasi 2026:
+- [x] **2.1** Inisialisasi proyek Backend FastAPI (struktur modular: `core/`, `models/`, `schemas/`, `services/`, `api/v1/`).
+- [x] **2.2** Buat seluruh model SQLAlchemy 2.0 dan migrasi Alembic sesuai DDL di `prd.md` (`users`, `system_settings`, `calculation_parameters`, `master_opd`, `master_tpp_tariffs`, master bulanan, `ptkp_annual_locks`, `master_ptkp_annual`, `master_special_final_tpp`, `pengajuan_master`, `pengajuan_detail`, `api_keys`, `api_access_logs`, `activity_logs`, `backup_logs`).
+- [x] **2.3** Buat seeder data regulasi 2026:
   - Tabel tarif **TER PPh 21** (Kategori A, B, C — PP 58/2023) & bracket Pasal 17 UU HPP.
   - Tarif **Basic & Besaran TPP 2026** dari SK Wali Kota No. 800.1.12/491/2025 (Lampiran I PNS, Lampiran II PPPK Penuh Waktu, Lampiran III TPP Tambahan — gunakan nominal `besaran_tpp` tetap agar bebas typo baris Inspektorat).
   - Setting default awal (`max_period = '2027-12'`, `maintenance_mode = false`) & parameter default SE TPP 2026.
-- [ ] **2.4** Implementasikan skema multi-riwayat pengajuan (`batch_no`, `jenis_pengajuan` pada `pengajuan_master`) serta tabel **`pencairan_approvals`** dan **`pencairan_approval_items`** lengkap dengan partial unique index `uq_active_pencairan_periode_nip`.
+- [x] **2.4** Implementasikan skema multi-riwayat pengajuan (`batch_no`, `jenis_pengajuan` pada `pengajuan_master`) serta tabel **`pencairan_approvals`** dan **`pencairan_approval_items`** lengkap dengan partial unique index `uq_active_pencairan_periode_nip`.
+
+### Changelog & Handoff — Phase 2 ✅
+**Status:** Selesai & terverifikasi — `ruff check` 0 error, `compileall` bersih, `alembic upgrade head --sql` sukses (26 tabel + 1 partial index), paritas metadata ↔ SQL migrasi **OK**, seeder `--dry-run` berjalan.
+
+**Struktur backend yang dibuat:**
+- `app/core/config.py` (pydantic-settings), `app/core/database.py` (engine async + `get_db`).
+- `app/models/` — 25 model SQLAlchemy 2.0: `base` (konvensi penamaan), `user`, `system`, `master_data`, `ptkp`, `pengajuan`, `pencairan`, `api_key`, `audit`. Seluruh kolom moneter/persentase memakai `Numeric`/`Decimal` (larangan `float`).
+- `alembic/` — `env.py` (async, URL dari env/`.env`), 3 revisi: `0001_core` → `0002_master` → `0003_pengajuan`.
+- `app/seeds/` — `defaults.py` (setting & parameter SE 2026), `pph17.py`, `ter.py`, `seed.py` (CLI `--dry-run`, `--with-ter`, `--with-sample-opd`), dataset `data/*.json`.
+- `backend/README.md` — panduan setup, perintah, dan catatan dataset TER.
+
+**Kontrak data kunci:**
+- `pengajuan_master` mendukung multi-riwayat via `(periode, unit_id, batch_no)` + `jenis_pengajuan` (`INDUK`/`SUSULAN`/`REVISI`).
+- `uq_active_pencairan_periode_nip` — partial unique index `(periode, nip) WHERE is_active_approved = TRUE` (anti-pencairan ganda per NIP per periode).
+- Seeder default: 8 `system_settings`, 14 `calculation_parameters` (12 bulan + periode 13 & 14), 5 bracket Pasal 17 UU HPP.
+
+**⚠️ Blocker data (perlu keputusan pengguna):**
+1. **Dataset TER PP 58/2023 Kategori A/B/C tidak tersedia di `prd.md`.** Seeder menolak memuat dataset yang tidak terverifikasi (`metadata.verified = false`) agar PPh 21 tidak salah hitung. Isi `app/seeds/data/ter_pp58_2023.json` dengan bracket resmi lalu set `verified: true`.
+2. **Nominal Basic & Besaran TPP SK 491/2025** (Lampiran I/II/III) juga tidak tercantum di `prd.md`; `master_tpp_tariffs` sudah siap, menunggu data nominal resmi.
+
+**Catatan untuk Phase 3:** `app/main.py::lifespan` menjadi tempat inisialisasi/penutupan engine; dependency `get_db` sudah tersedia untuk RBAC & Auth Firebase.
 
 ## Phase 3: Autentikasi Firebase, RBAC, Audit Trail, & Core Settings Backend
 - [ ] **3.1** Implementasi endpoint `/auth/google-login` dengan verifikasi Firebase Admin SDK, sinkronisasi `photo_url`, dan aturan otomatis `teguhe@gmail.com` → `super_admin` aktif.

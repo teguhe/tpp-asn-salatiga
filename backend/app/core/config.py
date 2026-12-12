@@ -32,7 +32,8 @@ class Settings(BaseSettings):
     tz: str = "Asia/Jakarta"
 
     # --- HTTP server ---
-    backend_host: str = "0.0.0.0"
+    # 0.0.0.0 diperlukan agar Uvicorn dapat diakses dari luar container Docker.
+    backend_host: str = "0.0.0.0"  # noqa: S104
     backend_port: int = 8000
     backend_workers: int = 2
     cors_origins: str = "http://localhost:5173"

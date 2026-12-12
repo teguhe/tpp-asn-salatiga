@@ -1,0 +1,22 @@
+{
+  "metadata": {
+    "nama": "Tarif Efektif Rata-rata (TER) Bulanan PPh 21 — Kategori A/B/C",
+    "tahun_berlaku": 2026,
+    "sumber": "PP Nomor 58 Tahun 2023 — Lampiran TER Bulanan",
+    "verified": false,
+    "catatan": [
+      "PENTING: tabel resmi TER Kategori A/B/C TIDAK dilampirkan pada prd.md maupun design.md.",
+      "Demi integritas perhitungan pajak (agents.md §1.2), dataset ini sengaja dikosongkan",
+      "agar tidak menghasilkan PPh 21 yang salah. Isi bracket resmi pada kunci 'brackets'",
+      "dengan bentuk: { \"A\": [ { \"bruto_min\": \"0.00\", \"bruto_max\": \"5400000.00\", \"tarif_persen\": \"0.00\" }, ... ], \"B\": [...], \"C\": [...] }",
+      "lalu ubah verified menjadi true. Seeder menolak memuat data yang belum terverifikasi",
+      "kecuali dijalankan dengan flag --allow-unverified-ter (hanya untuk pengujian)."
+    ],
+    "pemetaan_kategori": {
+      "A": ["TK/0", "TK/1", "K/0"],
+      "B": ["TK/2", "TK/3", "K/1", "K/2"],
+      "C": ["K/3"]
+    }
+  },
+  "brackets": {}
+}

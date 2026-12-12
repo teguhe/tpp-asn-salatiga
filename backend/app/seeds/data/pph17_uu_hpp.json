@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "nama": "Tarif Progresif PPh 21 Pasal 17 UU HPP",
+    "tahun_berlaku": 2026,
+    "sumber": "UU Nomor 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan — Pasal 17 ayat (1) huruf a",
+    "verified": true,
+    "catatan": "Lapisan tarif progresif tahunan untuk rekonsiliasi akhir periode (Desember / NIP ber-flag Akhir Periode Pajak)."
+  },
+  "brackets": [
+    { "pkp_min": "0.00", "pkp_max": "60000000.00", "tarif_persen": "5.00" },
+    { "pkp_min": "60000000.00", "pkp_max": "250000000.00", "tarif_persen": "15.00" },
+    { "pkp_min": "250000000.00", "pkp_max": "500000000.00", "tarif_persen": "25.00" },
+    { "pkp_min": "500000000.00", "pkp_max": "5000000000.00", "tarif_persen": "30.00" },
+    { "pkp_min": "5000000000.00", "pkp_max": null, "tarif_persen": "35.00" }
+  ]
+}
