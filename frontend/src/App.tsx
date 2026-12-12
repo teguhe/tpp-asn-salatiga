@@ -18,6 +18,7 @@ import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
 import { PengajuanListPage } from '@/pages/PengajuanListPage';
 import { PencairanPage } from '@/pages/PencairanPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { SettingPage } from '@/pages/SettingPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -56,6 +57,7 @@ export default function App() {
                   <Route path="monitoring" element={<MonitoringPage />} />
                   <Route path="monitoring/log-aktivitas" element={<LogAktivitasPage />} />
                   <Route path="export" element={<ExportPage />} />
+                  <Route path="setting" element={<SettingPage />} />
                   <Route path="*" element={<PlaceholderPage />} />
                 </Route>
               </Routes>

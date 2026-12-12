@@ -154,7 +154,7 @@
 - [x] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
 - [x] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
 - [x] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
-- [ ] **5.8** Halaman **Setting**:
+- [x] **5.8** Halaman **Setting**:
   - Tab `Periode Maksimal` & `Notifikasi Telegram` (hanya dirender & diakses `super_admin`).
   - Tab `Parameter Perhitungan`, `Setting Umum`, `Master Pengguna` (checklist custom menu Admin Kota + toggle aktif).
   - Tab `Manajemen API Key Outbound` (by email + expired + scopes `tpp:read`/`pencairan:read` + modal reveal key sekali + tabel Log Akses API).
@@ -171,6 +171,7 @@
 - ✅ **5.4 PTKP Tahunan** — `/master/ptkp`: filter tahun, banner status lock, tabel (kategori TER A/B/C + badge ASN Baru), CRUD, import template, **Modal Pernyataan Hard-Lock Coretax**, dan **Tambah ASN Baru (Insert-Only)** pasca-lock.
 - ✅ **5.5 Master Khusus PPh 21 Final** — `/master/khusus-pph-final`: filter periode/OPD/kategori, tabel + total, modal CRUD 17 kolom, import template, **Hitung Otomatis**, dan **Cetak Lampiran C.1**.
 - ✅ **5.7 Monitoring, Export & Log Aktivitas** — `/monitoring` (tab TPP/PPh 21/BPJS, filter periode/OPD, kartu total, export TPP Bruto & Disiplin), `/monitoring/log-aktivitas` (filter modul/aksi/email/rentang tanggal, pagination server-side, badge aksi), dan `/export` (kartu unduhan TPP Bruto `.xlsx`, Disiplin `.xlsx`/`.pdf` F4, Lampiran C.1).
+- ✅ **5.8 Setting** — `/setting` dengan tab sesuai role: **Umum** (Periode Maksimal khusus Super Admin + Maintenance Mode), **Telegram** (khusus Super Admin: enabled/chat_id/token + kirim uji), **Parameter Perhitungan** (bobot TL/PSW/TMK, hukdis, cuti sakit, NRB, plafon BPJS, THR, toggle kebijakan), **Master Pengguna** (role/OPD/permission kustom/status aktif), **API Key Outbound** (buat + modal reveal key sekali + cabut + tabel log akses), dan **Backup & Restore** (backup AES-256-GCM + riwayat + modal Restore destruktif ketik `RESTORE`).
 - Frontend **35 test lulus**, `tsc` 0 error, `vite build` sukses.
 
 ## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
