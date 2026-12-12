@@ -149,34 +149,78 @@ def months_worked(tmt_spmt: date | None, periode: str) -> int | None:
     return max(0, min(12, months))
 
 
+def _normalize_label(value: str | None) -> str:
+    """Normalisasi label jabatan untuk pencocokan (spasi & kapitalisasi)."""
+    return " ".join(str(value or "").split()).upper()
+
+
 def resolve_besaran_components(
     rows: Sequence[MasterTppBesaran],
     recipient: MasterTppRecipient,
 ) -> tuple[TppComponents, TppComponents] | None:
     """Pilih baris besaran TPP yang cocok untuk seorang penerima.
 
-    Prioritas: `kode_jabatan` dari `raw_payload` bila tersedia; jika tidak,
-    ambil baris pertama pada kombinasi (unit_id, jenis_jabatan).
+    Urutan pencocokan (paling presisi lebih dulu):
+    1. `kode_jabatan`/`jabatan_id` dari `raw_payload` penerima.
+    2. `nama_jabatan` penerima (kunci cadangan untuk pejabat struktural
+       yang unit penerimanya tercatat pada level OPD).
+    3. `unit_id` penerima (perilaku lama: besaran didefinisikan per unit).
+    4. Khusus STRUKTURAL: `jabatan_id` baris == `unit_id` penerima
+       (kode jabatan struktural sama dengan kode unit posisi).
     """
     unit = (recipient.unit_id or "").strip().upper()
     jenis = normalize_jenis_jabatan(recipient.jenis_jabatan)
-    candidates = [
-        row for row in rows if row.kode_unit.strip().upper() == unit and row.jenis_jabatan == jenis
-    ]
+    jenis_rows = [row for row in rows if row.jenis_jabatan == jenis]
+
+    if not jenis_rows:
+        return None
+
+    raw_payload = recipient.raw_payload if isinstance(recipient.raw_payload, dict) else {}
+    kode_jabatan = str(
+        raw_payload.get("kode_jabatan") or raw_payload.get("jabatan_id") or "",
+    ).strip().upper()
+
+    candidates: list[MasterTppBesaran] = []
+
+    if kode_jabatan:
+        candidates = [
+            row for row in jenis_rows if row.jabatan_id.strip().upper() == kode_jabatan
+        ]
+
+    if not candidates:
+        nama_jabatan = _normalize_label(recipient.nama_jabatan)
+
+        if nama_jabatan:
+            named = [
+                row
+                for row in jenis_rows
+                if _normalize_label(row.nama_jabatan) == nama_jabatan
+            ]
+
+            if len(named) > 1 and unit:
+                # Utamakan baris pada induk/unit yang sama dengan penerima.
+                same_scope = [
+                    row
+                    for row in named
+                    if row.induk_id.strip().upper() == unit
+                    or row.unit_id.strip().upper() == unit
+                ]
+
+                if same_scope:
+                    named = same_scope
+
+            candidates = named
+
+    if not candidates:
+        candidates = [row for row in jenis_rows if row.unit_id.strip().upper() == unit]
+
+    if not candidates and jenis == "STRUKTURAL" and unit:
+        candidates = [row for row in jenis_rows if row.jabatan_id.strip().upper() == unit]
 
     if not candidates:
         return None
 
-    raw_payload = recipient.raw_payload if isinstance(recipient.raw_payload, dict) else {}
-    kode_jabatan = str(raw_payload.get("kode_jabatan") or "").strip().upper()
-
-    if kode_jabatan:
-        exact = [row for row in candidates if row.kode_jabatan.strip().upper() == kode_jabatan]
-
-        if exact:
-            candidates = exact
-
-    row = sorted(candidates, key=lambda item: item.kode_jabatan)[0]
+    row = sorted(candidates, key=lambda item: item.jabatan_id)[0]
 
     tariff = TppComponents(
         beban_kerja=row.beban_kerja,

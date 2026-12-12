@@ -76,13 +76,20 @@ Template siap-isi untuk master data tersedia di [`templates/`](templates):
 | `master_tpp_tariffs_template.xlsx` | `master_tpp_tariffs`, `Petunjuk`, `Referensi` | 13 kolom tarif Basic & Besaran TPP + 5 baris contoh + dropdown validasi |
 | `master_ptkp_annual_template.xlsx` | `master_ptkp_annual`, `Petunjuk` | 5 kolom PTKP tahunan + 4 baris contoh (kategori TER diturunkan otomatis) |
 | `master_special_final_tpp_template.xlsx` | `master_special_final_tpp`, `Petunjuk` | 17 kolom PPh Final (Plt/Tubel/Penugasan) |
-| `master_tpp_besaran_template.xlsx` | `master_tpp_besaran`, `Petunjuk` | 13 kolom besaran TPP per OPD/unit/jabatan (4 reguler + 4 tambahan), siap isi nominal SK 491/2025 |
+| `master_tpp_besaran_struktural_template.xlsx` | `besaran_struktural`, `Petunjuk` | 13 kolom: periode, induk, unit, nama unit/jabatan, 8 komponen — `jabatan_id` otomatis = `unit_id` |
+| `master_tpp_besaran_fungsional_template.xlsx` | `besaran_fungsional`, `Petunjuk` | 14 kolom: identitas induk + unit + **jabatan_id** + nama, 8 komponen |
+| `master_tpp_besaran_pelaksana_template.xlsx` | `besaran_pelaksana`, `Petunjuk` | 14 kolom: identitas induk + unit + **jabatan_id** + nama, 8 komponen |
 | `master_salaries_template.xlsx` | `master_salaries`, `Petunjuk` | Gaji ASN (gaji pokok, tunjangan, bruto, PPh 21, BPJS) |
 | `master_performance_template.xlsx` | `master_performance_scores`, `Petunjuk` | Nilai kinerja 1–5 |
 | `master_leaves_template.xlsx` | `master_leaves`, `Petunjuk` | Cuti (CT/CS/CAP/CB/CM/CLTN) |
 | `master_disciplinary_template.xlsx` | `master_disciplinary_actions`, `Petunjuk` | Hukuman disiplin 1–3 |
 | `master_nrb_template.xlsx` | `master_nrb`, `Petunjuk` | Nilai Rataan Bulanan (%) |
 | `master_period_flags_template.xlsx` | `master_period_flags`, `Petunjuk` | 6 flag khusus ASN |
+
+**Master Besaran TPP — tiga form terpisah** (satu tabel `master_tpp_besaran`):
+- **Struktural** — pilih induk OPD lalu unit posisi; `jabatan_id = unit_id`, nama unit/jabatan terisi otomatis.
+- **Fungsional** & **Pelaksana** — isi `jabatan_id` + nama jabatan (kode jabatan tidak sama dengan unit).
+- Import menerima `.xlsx` template per jenis **atau** `.csv` (pemisah `;`/`,`) dengan alias kolom data sumber (`opd_id`, `kode_opd`, `beban_kerja_tambahan`, dst.) dan otomatis mengisi `master_unit`.
 
 **Modul import master:** `salaries`, `performance`, `leaves`, `disciplinary`, `nrb`, `period-flags` — endpoint `GET /api/v1/masters/{module}/template` & `POST /api/v1/masters/{module}/import` (upsert per key, validasi baris dengan pesan error detail).
 
@@ -122,8 +129,9 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | GET/PATCH | `/api/v1/settings/users/{user_id}` | Super Admin & Admin Utama |
 | GET | `/api/v1/audit/activity-logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | GET | `/api/v1/masters/tpp-besaran` | Authenticated |
-| GET | `/api/v1/masters/tpp-besaran/template` | Authenticated (unduh template import `.xlsx`) |
-| POST | `/api/v1/masters/tpp-besaran/import` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`) |
+| GET | `/api/v1/masters/tpp-besaran/template?jenis=STRUKTURAL` | Authenticated (unduh template per jenis jabatan) |
+| POST | `/api/v1/masters/tpp-besaran/import?jenis=STRUKTURAL` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`; `.xlsx`/`.csv`) |
+| GET | `/api/v1/masters/units?induk_id=&search=` | Authenticated (hierarki induk → unit untuk dropdown form) |
 | GET | `/api/v1/masters/tpp-besaran/summary` | Authenticated |
 | POST | `/api/v1/masters/tpp-besaran` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`) |
 | PUT | `/api/v1/masters/tpp-besaran/{besaran_id}` | Super Admin, Admin Utama, Admin Kota |
@@ -182,14 +190,15 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 
 ## Skema Database
 
-26 tabel aplikasi (25 tabel DDL `prd.md` §7 + `master_tpp_besaran`). Migrasi
-berantai: `0001_core` → `0002_master` → `0003_pengajuan` → `0004_besaran`.
+27 tabel aplikasi (25 tabel DDL `prd.md` §7 + `master_tpp_besaran` + `master_unit`). Migrasi
+berantai: `0001_core` → `0002_master` → `0003_pengajuan` → `0004_besaran` → `0005_besaran_induk`.
 
 Tambahan terbaru:
 
 | Tabel | Fungsi |
 | :--- | :--- |
-| `master_tpp_besaran` | Besaran TPP **bulanan** per OPD/unit/jabatan — 3 jenis jabatan (STRUKTURAL/FUNGSIONAL/PELAKSANA), 4 komponen reguler + 4 komponen tambahan |
+| `master_tpp_besaran` | Besaran TPP **bulanan** per `induk_id`/`unit_id`/`jabatan_id` — 3 jenis jabatan (STRUKTURAL/FUNGSIONAL/PELAKSANA), label `nama_unit`/`nama_jabatan`, 4 komponen reguler + 4 komponen tambahan |
+| `master_unit` | Hierarki unit kerja (induk OPD → unit posisi), terisi otomatis dari import besaran; sumber dropdown form struktural |
 
 ## Calculation Engine (`prd.md` §5.4)
 

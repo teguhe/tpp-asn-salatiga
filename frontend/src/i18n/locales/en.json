@@ -756,12 +756,12 @@
   },
   "besaran": {
     "title": "TPP Amounts Master",
-    "description": "Manage monthly TPP amounts per OPD, unit, and position: 4 regular components (Workload, Work Performance, Work Conditions, Professional Scarcity) and 4 additional components.",
+    "description": "Manage monthly TPP amounts per parent OPD/unit/position: 4 regular components (Workload, Work Performance, Work Conditions, Professional Scarcity) and 4 additional components. Three separate forms: Structural, Functional, Implementing.",
     "periode": "Period",
     "readWrite": "Edit Mode",
     "readOnly": "Read Only",
     "panelTitle": "TPP Amounts — {{jenis}}",
-    "searchPlaceholder": "Search OPD/unit/position code…",
+    "searchPlaceholder": "Search parent/unit/position/name…",
     "add": "Add Amount",
     "save": "Save Changes",
     "discard": "Discard Changes",
@@ -782,9 +782,11 @@
     },
     "columns": {
       "no": "No",
-      "kodeOpd": "OPD Code",
-      "kodeUnit": "Unit Code",
-      "kodeJabatan": "Position Code",
+      "indukId": "Parent ID",
+      "unitId": "Unit ID",
+      "jabatanId": "Position ID",
+      "namaUnit": "Unit Name",
+      "namaJabatan": "Position Name",
       "beban_kerja": "Workload",
       "prestasi_kerja": "Work Performance",
       "kondisi_kerja": "Work Conditions",
@@ -798,9 +800,18 @@
     },
     "form": {
       "titleCreate": "Add TPP Amount — {{jenis}}",
-      "kodeOpd": "OPD Code",
-      "kodeUnit": "Unit Code",
-      "kodeJabatan": "Position Code",
+      "indukId": "Parent ID (OPD)",
+      "unitId": "Unit ID",
+      "jabatanId": "Position ID",
+      "namaUnit": "Unit Name",
+      "namaJabatan": "Position Name",
+      "selectInduk": "Select parent OPD…",
+      "selectUnit": "Select unit…",
+      "strukturalHint": "Structural positions are attached to the position unit.",
+      "jabatanHint": "Position code follows the TPP recipient data.",
+      "jabatanIdAuto": "Position ID automatically equals Unit ID: {{unitId}}",
+      "namaUnitPlaceholder": "Unit name (optional, for verification)",
+      "namaJabatanPlaceholder": "Position name as in TPP recipient data",
       "reguler": "Regular Components",
       "tambahan": "Additional Components",
       "save": "Save"
@@ -810,8 +821,8 @@
       "tambahan": "Additional",
       "grandTotal": "Grand Total"
     },
-    "importTitle": "TPP Amount Import",
-    "importDescription": "Download the template, fill in SK 491/2025 amounts per OPD/position, then upload. Rows with the same key are updated (upsert)."
+    "importTitle": "Import TPP Amounts {{jenis}}",
+    "importDescription": "Download the {{jenis}} template, fill in the SK 491/2025 amounts, then upload. .xlsx or .csv (semicolon/comma delimited) files are supported; rows with the same key are updated (upsert)."
   },
   "preview": {
     "title": "Grid Component Preview",

@@ -27,6 +27,7 @@ from app.models.system import (
     MasterPph17Bracket,
     MasterTerBracket,
     MasterTppTariff,
+    MasterUnit,
     SystemSetting,
 )
 from app.models.tpp_besaran import JENIS_JABATAN_BESARAN, MasterTppBesaran
@@ -55,6 +56,7 @@ __all__ = [
     "MasterTppBesaran",
     "MasterTppRecipient",
     "MasterTppTariff",
+    "MasterUnit",
     "PencairanApproval",
     "PencairanApprovalItem",
     "PengajuanDetail",

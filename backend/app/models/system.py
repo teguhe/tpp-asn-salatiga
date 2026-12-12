@@ -12,6 +12,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Numeric,
     String,
@@ -134,6 +135,34 @@ class MasterOpd(Base):
     bendahara_nama: Mapped[str | None] = mapped_column(String(150))
     bendahara_pangkat: Mapped[str | None] = mapped_column(String(100))
     bendahara_nip: Mapped[str | None] = mapped_column(String(30))
+
+
+class MasterUnit(Base):
+    """Hierarki unit kerja (induk OPD → unit posisi).
+
+    Diisi otomatis dari import Master Besaran (kolom induk/unit/nama unit)
+    dan dipakai sebagai sumber dropdown pada form besaran struktural.
+    Baris akar (OPD) memiliki `induk_id` sama dengan `unit_id`.
+    """
+
+    __tablename__ = "master_unit"
+    __table_args__ = (Index("ix_master_unit_induk", "induk_id"),)
+
+    unit_id: Mapped[str] = mapped_column(String(50), primary_key=True)
+    induk_id: Mapped[str | None] = mapped_column(String(50))
+    nama_unit: Mapped[str] = mapped_column(String(200), nullable=False)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
 
 
 class MasterTppTariff(Base):

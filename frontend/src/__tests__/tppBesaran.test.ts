@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  BESARAN_TEMPLATE_FILENAME,
   buildBulkPayload,
   computeTotals,
   computeTotalsWithDrafts,
+  deriveStructuralJabatan,
   draftFromRow,
   effectiveNominal,
   formatMoney,
@@ -17,10 +19,12 @@ function makeRow(overrides: Partial<TppBesaran> = {}): TppBesaran {
   return {
     id: 1,
     periode: '2026-12',
-    kode_opd: 'DINKES',
-    kode_unit: 'PUSKESMAS-01',
-    kode_jabatan: 'KABID-01',
+    induk_id: '117',
+    unit_id: '120',
+    jabatan_id: '120',
     jenis_jabatan: 'STRUKTURAL',
+    nama_unit: 'Subbagian Umum dan Kepegawaian',
+    nama_jabatan: 'Kepala Subbagian Umum dan Kepegawaian',
     beban_kerja: '1500000',
     prestasi_kerja: '1200000',
     kondisi_kerja: '800000',
@@ -114,7 +118,7 @@ describe('agregasi nominal', () => {
 describe('buildBulkPayload', () => {
   it('hanya menyertakan baris yang berubah', () => {
     const row = makeRow();
-    const other = makeRow({ id: 2, kode_jabatan: 'KABID-02' });
+    const other = makeRow({ id: 2, jabatan_id: '121' });
     const drafts = new Map([[row.id, { ...draftFromRow(row), prestasi_kerja: 1_300_000 }]]);
 
     const payload = buildBulkPayload([row, other], drafts);
@@ -123,9 +127,9 @@ describe('buildBulkPayload', () => {
     expect(payload[0]).toMatchObject({
       id: 1,
       periode: '2026-12',
-      kode_opd: 'DINKES',
-      kode_unit: 'PUSKESMAS-01',
-      kode_jabatan: 'KABID-01',
+      induk_id: '117',
+      unit_id: '120',
+      jabatan_id: '120',
       jenis_jabatan: 'STRUKTURAL',
       prestasi_kerja: '1300000',
     });
@@ -139,5 +143,49 @@ describe('buildBulkPayload', () => {
 describe('getCurrentPeriod', () => {
   it('berformat YYYY-MM', () => {
     expect(getCurrentPeriod()).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
+  });
+});
+
+describe('deriveStructuralJabatan', () => {
+  it('menambahkan Kepala untuk dinas/badan', () => {
+    expect(deriveStructuralJabatan('Dinas Kebudayaan dan Pariwisata')).toBe(
+      'Kepala Dinas Kebudayaan dan Pariwisata',
+    );
+    expect(deriveStructuralJabatan('Badan Kepegawaian dan Pengembangan Sumber Daya Manusia')).toBe(
+      'Kepala Badan Kepegawaian dan Pengembangan Sumber Daya Manusia',
+    );
+  });
+
+  it('mengikuti pola unit kerja di bawah OPD', () => {
+    expect(deriveStructuralJabatan('Sekretariat Dinas Kesehatan')).toBe(
+      'Sekretaris Dinas Kesehatan',
+    );
+    expect(deriveStructuralJabatan('Bidang Kebudayaan')).toBe('Kepala Bidang Kebudayaan');
+    expect(deriveStructuralJabatan('Subbagian Umum dan Kepegawaian')).toBe(
+      'Kepala Subbagian Umum dan Kepegawaian',
+    );
+    expect(deriveStructuralJabatan('Seksi Kelaikan Kendaraan')).toBe(
+      'Kepala Seksi Kelaikan Kendaraan',
+    );
+    expect(deriveStructuralJabatan('Kelurahan Blotongan')).toBe('Lurah Blotongan');
+  });
+
+  it('tidak menggandakan gelar yang sudah ada', () => {
+    expect(deriveStructuralJabatan('Asisten Administrasi Umum')).toBe(
+      'Asisten Administrasi Umum',
+    );
+    expect(deriveStructuralJabatan('Inspektur Pembantu I')).toBe('Inspektur Pembantu I');
+  });
+
+  it('mengembalikan string kosong untuk nama kosong', () => {
+    expect(deriveStructuralJabatan('   ')).toBe('');
+  });
+});
+
+describe('BESARAN_TEMPLATE_FILENAME', () => {
+  it('menyediakan template terpisah per jenis jabatan', () => {
+    expect(BESARAN_TEMPLATE_FILENAME.STRUKTURAL).toContain('struktural');
+    expect(BESARAN_TEMPLATE_FILENAME.FUNGSIONAL).toContain('fungsional');
+    expect(BESARAN_TEMPLATE_FILENAME.PELAKSANA).toContain('pelaksana');
   });
 });

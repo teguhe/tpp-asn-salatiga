@@ -9,11 +9,24 @@ import {
   NOMINAL_FIELDS,
   type JenisJabatan,
   type NominalField,
+  type NominalState,
   type NominalTotals,
   type TppBesaran,
   type TppBesaranBulkItem,
   type TppBesaranDraft,
 } from '@/types/tpp-besaran';
+
+/** Nilai awal 8 komponen nominal pada form besaran. */
+export const EMPTY_NOMINALS: NominalState = {
+  beban_kerja: 0,
+  prestasi_kerja: 0,
+  kondisi_kerja: 0,
+  kelangkaan_profesi: 0,
+  tambahan_beban_kerja: 0,
+  tambahan_prestasi_kerja: 0,
+  tambahan_kondisi_kerja: 0,
+  tambahan_kelangkaan_profesi: 0,
+};
 
 export const JENIS_JABATAN_LABEL: Record<JenisJabatan, string> = {
   STRUKTURAL: 'Struktural',
@@ -193,13 +206,72 @@ export function buildBulkPayload(
       return {
         id: row.id,
         periode: row.periode,
-        kode_opd: row.kode_opd,
-        kode_unit: row.kode_unit,
-        kode_jabatan: row.kode_jabatan,
+        induk_id: row.induk_id,
+        unit_id: row.unit_id,
+        jabatan_id: row.jabatan_id,
         jenis_jabatan: row.jenis_jabatan,
+        nama_unit: row.nama_unit,
+        nama_jabatan: row.nama_jabatan,
         ...nominals,
       };
     });
+}
+
+/** Nama berkas template per jenis jabatan (harus sama dengan backend). */
+export const BESARAN_TEMPLATE_FILENAME: Record<JenisJabatan, string> = {
+  STRUKTURAL: 'master_tpp_besaran_struktural_template.xlsx',
+  FUNGSIONAL: 'master_tpp_besaran_fungsional_template.xlsx',
+  PELAKSANA: 'master_tpp_besaran_pelaksana_template.xlsx',
+};
+
+const STRUCTURAL_PREFIX_RULES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^Sekretariat\s+/i, 'Sekretaris '],
+  [/^Bidang\s+/i, 'Kepala Bidang '],
+  [/^Subbidang\s+/i, 'Kepala Subbidang '],
+  [/^Subbagian\s+/i, 'Kepala Subbagian '],
+  [/^Bagian\s+/i, 'Kepala Bagian '],
+  [/^Seksi\s+/i, 'Kepala Seksi '],
+  [/^Kelurahan\s+/i, 'Lurah '],
+  [/^UPTD\s+/i, 'Kepala UPTD '],
+  [/^Puskesmas\s+/i, 'Kepala Puskesmas '],
+];
+
+/** Awalan nama unit yang TIDAK perlu ditambah kata "Kepala". */
+const STRUCTURAL_TITLE_PREFIXES = [
+  'asisten',
+  'inspektur',
+  'camat',
+  'lurah',
+  'sekretaris',
+  'kepala',
+  'kepala dinas',
+  'kepala badan',
+];
+
+/**
+ * Tebak nama jabatan struktural dari nama unit (bantuan isi otomatis;
+ * hasil akhir tetap bisa disunting pengguna).
+ */
+export function deriveStructuralJabatan(namaUnit: string): string {
+  const name = namaUnit.trim();
+
+  if (!name) {
+    return '';
+  }
+
+  for (const [pattern, replacement] of STRUCTURAL_PREFIX_RULES) {
+    if (pattern.test(name)) {
+      return name.replace(pattern, replacement);
+    }
+  }
+
+  const lower = name.toLowerCase();
+
+  if (STRUCTURAL_TITLE_PREFIXES.some((prefix) => lower.startsWith(prefix))) {
+    return name;
+  }
+
+  return `Kepala ${name}`;
 }
 
 /**

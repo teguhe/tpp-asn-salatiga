@@ -45,9 +45,9 @@ def make_recipient(**overrides: object) -> MasterTppRecipient:
 def make_besaran(**overrides: object) -> MasterTppBesaran:
     data: dict[str, object] = {
         "periode": "2026-12",
-        "kode_opd": "DINKES",
-        "kode_unit": "DINKES",
-        "kode_jabatan": "JAB-001",
+        "induk_id": "DINKES",
+        "unit_id": "DINKES",
+        "jabatan_id": "JAB-001",
         "jenis_jabatan": "FUNGSIONAL",
         "beban_kerja": Decimal("1000000"),
         "prestasi_kerja": Decimal("900000"),
@@ -176,14 +176,14 @@ class TestResolveBesaran:
         assert additional.beban_kerja == Decimal("100000")
 
     def test_tidak_cocok(self) -> None:
-        rows = [make_besaran(kode_unit="LAIN")]
+        rows = [make_besaran(unit_id="LAIN")]
 
         assert resolve_besaran_components(rows, make_recipient()) is None
 
     def test_prioritas_kode_jabatan_dari_raw_payload(self) -> None:
         rows = [
-            make_besaran(kode_jabatan="JAB-001", beban_kerja=Decimal("1000000")),
-            make_besaran(kode_jabatan="JAB-002", beban_kerja=Decimal("2000000")),
+            make_besaran(jabatan_id="JAB-001", beban_kerja=Decimal("1000000")),
+            make_besaran(jabatan_id="JAB-002", beban_kerja=Decimal("2000000")),
         ]
         recipient = make_recipient(raw_payload={"kode_jabatan": "jab-002"})
 
@@ -193,10 +193,95 @@ class TestResolveBesaran:
         assert result[0].beban_kerja == Decimal("2000000")
 
     def test_tanpa_kandidat_dan_raw_payload_none(self) -> None:
-        rows = [make_besaran(kode_unit="DINKES")]
+        rows = [make_besaran(unit_id="DINKES")]
         recipient = make_recipient(raw_payload=None)
 
         assert resolve_besaran_components(rows, recipient) is not None
+
+    def test_cocok_via_nama_jabatan_struktural(self) -> None:
+        rows = [
+            make_besaran(
+                jenis_jabatan="STRUKTURAL",
+                induk_id="117",
+                unit_id="117",
+                jabatan_id="117",
+                nama_jabatan="Kepala Dinas Kebudayaan dan Pariwisata",
+                beban_kerja=Decimal("5000000"),
+            ),
+            make_besaran(
+                jenis_jabatan="STRUKTURAL",
+                induk_id="117",
+                unit_id="121",
+                jabatan_id="121",
+                nama_jabatan="Kepala Bidang Kebudayaan",
+                beban_kerja=Decimal("4000000"),
+            ),
+        ]
+        recipient = make_recipient(
+            unit_id="117",
+            jenis_jabatan="Struktural",
+            nama_jabatan="Kepala Bidang Kebudayaan",
+            raw_payload={},
+        )
+
+        result = resolve_besaran_components(rows, recipient)
+
+        assert result is not None
+        assert result[0].beban_kerja == Decimal("4000000")
+
+    def test_struktural_fallback_jabatan_id_sama_dengan_unit(self) -> None:
+        rows = [
+            make_besaran(
+                jenis_jabatan="STRUKTURAL",
+                induk_id="117",
+                unit_id="121",
+                jabatan_id="121",
+                nama_jabatan="Kepala Bidang Kebudayaan",
+                beban_kerja=Decimal("4000000"),
+            ),
+        ]
+        recipient = make_recipient(
+            unit_id="121",
+            jenis_jabatan="Struktural",
+            nama_jabatan=None,
+            raw_payload={},
+        )
+
+        result = resolve_besaran_components(rows, recipient)
+
+        assert result is not None
+        assert result[0].beban_kerja == Decimal("4000000")
+
+    def test_jabatan_id_dari_raw_payload_didahulukan(self) -> None:
+        rows = [
+            make_besaran(
+                jenis_jabatan="STRUKTURAL",
+                induk_id="117",
+                unit_id="117",
+                jabatan_id="117",
+                nama_jabatan="Kepala Dinas Kebudayaan dan Pariwisata",
+                beban_kerja=Decimal("5000000"),
+            ),
+            make_besaran(
+                jenis_jabatan="STRUKTURAL",
+                induk_id="117",
+                unit_id="121",
+                jabatan_id="121",
+                nama_jabatan="Kepala Bidang Kebudayaan",
+                beban_kerja=Decimal("4000000"),
+            ),
+        ]
+        recipient = make_recipient(
+            unit_id="117",
+            jenis_jabatan="Struktural",
+            nama_jabatan="Kepala Dinas Kebudayaan dan Pariwisata",
+            raw_payload={"jabatan_id": "121"},
+        )
+
+        result = resolve_besaran_components(rows, recipient)
+
+        assert result is not None
+        assert result[0].beban_kerja == Decimal("4000000")
 
 
 class TestSchemas:

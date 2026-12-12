@@ -1,8 +1,14 @@
-"""Model Besaran TPP bulanan per OPD/unit/jabatan.
+"""Model Besaran TPP bulanan per induk/unit/jabatan.
 
 Berbeda dari `master_tpp_tariffs` (tarif referensi tahunan SK 491/2025),
 tabel ini menyimpan **besaran operasional per bulan** yang diisi admin
 dan dipakai Calculation Engine.
+
+Istilah identitas baris mengikuti data sumber (e-SIMPEG/SIPD):
+- `induk_id`   → kode OPD/induk unit (mis. 117 = Dinas Kebudayaan).
+- `unit_id`    → kode unit kerja/posisi (mis. 120 = Subbagian Umum).
+- `jabatan_id` → kode jabatan; untuk jenis STRUKTURAL nilainya **sama**
+  dengan `unit_id` karena satu unit dijabat satu pejabat struktural.
 
 Tiga kelompok jenis jabatan: STRUKTURAL, FUNGSIONAL, PELAKSANA.
 Setiap baris memuat 4 komponen reguler + 4 komponen tambahan.
@@ -30,15 +36,15 @@ JENIS_JABATAN_BESARAN: tuple[str, ...] = ("STRUKTURAL", "FUNGSIONAL", "PELAKSANA
 
 
 class MasterTppBesaran(Base, TimestampMixin):
-    """Besaran TPP satu jabatan pada satu periode (per OPD & unit)."""
+    """Besaran TPP satu jabatan pada satu periode (per induk & unit)."""
 
     __tablename__ = "master_tpp_besaran"
     __table_args__ = (
         UniqueConstraint(
             "periode",
-            "kode_opd",
-            "kode_unit",
-            "kode_jabatan",
+            "induk_id",
+            "unit_id",
+            "jabatan_id",
             "jenis_jabatan",
             name="uq_master_tpp_besaran_periode",
         ),
@@ -57,10 +63,14 @@ class MasterTppBesaran(Base, TimestampMixin):
 
     # --- Identitas baris ---
     periode: Mapped[str] = mapped_column(String(7), nullable=False)  # YYYY-MM
-    kode_opd: Mapped[str] = mapped_column(String(50), nullable=False)
-    kode_unit: Mapped[str] = mapped_column(String(50), nullable=False)
-    kode_jabatan: Mapped[str] = mapped_column(String(50), nullable=False)
+    induk_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    unit_id: Mapped[str] = mapped_column(String(50), nullable=False)
+    jabatan_id: Mapped[str] = mapped_column(String(50), nullable=False)
     jenis_jabatan: Mapped[str] = mapped_column(String(20), nullable=False)
+
+    # --- Label deskriptif (opsional, memudahkan verifikasi di UI) ---
+    nama_unit: Mapped[str | None] = mapped_column(String(200))
+    nama_jabatan: Mapped[str | None] = mapped_column(String(200))
 
     # --- 4 komponen reguler ---
     beban_kerja: Mapped[Decimal] = mapped_column(

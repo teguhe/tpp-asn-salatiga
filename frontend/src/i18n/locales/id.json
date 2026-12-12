@@ -756,12 +756,12 @@
   },
   "besaran": {
     "title": "Master Besaran TPP",
-    "description": "Kelola besaran TPP bulanan per OPD, unit, dan jabatan: 4 komponen reguler (Beban Kerja, Prestasi Kerja, Kondisi Kerja, Kelangkaan Profesi) serta 4 komponen tambahan.",
+    "description": "Kelola besaran TPP bulanan per induk/unit/jabatan: 4 komponen reguler (Beban Kerja, Prestasi Kerja, Kondisi Kerja, Kelangkaan Profesi) serta 4 komponen tambahan. Tiga form terpisah: Struktural, Fungsional, Pelaksana.",
     "periode": "Periode",
     "readWrite": "Mode Edit",
     "readOnly": "Hanya Baca",
     "panelTitle": "Besaran TPP — {{jenis}}",
-    "searchPlaceholder": "Cari kode OPD/unit/jabatan…",
+    "searchPlaceholder": "Cari induk/unit/jabatan/nama…",
     "add": "Tambah Besaran",
     "save": "Simpan Perubahan",
     "discard": "Batalkan Perubahan",
@@ -782,9 +782,11 @@
     },
     "columns": {
       "no": "No",
-      "kodeOpd": "Kode OPD",
-      "kodeUnit": "Kode Unit",
-      "kodeJabatan": "Kode Jabatan",
+      "indukId": "Induk ID",
+      "unitId": "Unit ID",
+      "jabatanId": "Jabatan ID",
+      "namaUnit": "Nama Unit",
+      "namaJabatan": "Nama Jabatan",
       "beban_kerja": "Beban Kerja",
       "prestasi_kerja": "Prestasi Kerja",
       "kondisi_kerja": "Kondisi Kerja",
@@ -798,9 +800,18 @@
     },
     "form": {
       "titleCreate": "Tambah Besaran TPP — {{jenis}}",
-      "kodeOpd": "Kode OPD",
-      "kodeUnit": "Kode Unit",
-      "kodeJabatan": "Kode Jabatan",
+      "indukId": "Induk ID (OPD)",
+      "unitId": "Unit ID",
+      "jabatanId": "Jabatan ID",
+      "namaUnit": "Nama Unit",
+      "namaJabatan": "Nama Jabatan",
+      "selectInduk": "Pilih induk OPD…",
+      "selectUnit": "Pilih unit…",
+      "strukturalHint": "Jabatan struktural melekat pada unit posisi.",
+      "jabatanHint": "Kode jabatan mengikuti data penerima TPP.",
+      "jabatanIdAuto": "Jabatan ID otomatis sama dengan Unit ID: {{unitId}}",
+      "namaUnitPlaceholder": "Nama unit (opsional, untuk verifikasi)",
+      "namaJabatanPlaceholder": "Nama jabatan sesuai data penerima TPP",
       "reguler": "Komponen Reguler",
       "tambahan": "Komponen Tambahan",
       "save": "Simpan"
@@ -810,8 +821,8 @@
       "tambahan": "Tambahan",
       "grandTotal": "Grand Total"
     },
-    "importTitle": "Import Besaran TPP",
-    "importDescription": "Unduh template, isi nominal SK 491/2025 per OPD/jabatan, lalu unggah. Baris dengan kunci sama akan diperbarui (upsert)."
+    "importTitle": "Import Besaran TPP {{jenis}}",
+    "importDescription": "Unduh template {{jenis}}, isi nominal SK 491/2025, lalu unggah. Berkas .xlsx atau .csv (pemisah ; atau ,) didukung; baris dengan kunci sama akan diperbarui (upsert)."
   },
   "preview": {
     "title": "Pratinjau Komponen Grid",

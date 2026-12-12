@@ -88,7 +88,7 @@ curl -fsS https://tpp.salatiga.go.id/api/v1/health
 | 1 | **Master OPD** | Seeder contoh / import | Semua OPD + PA & Bendahara terisi |
 | 2 | **Parameter Perhitungan** | `/setting` → tab Parameter | Periode target tersedia |
 | 3 | **Master Tarif TPP (SK 491)** | `/master/bulanan`? → template tarif | Nominal Basic/Besaran terisi |
-| 4 | **Master Besaran TPP** | `/master/besaran-tpp` | Per periode/OPD/jabatan lengkap |
+| 4 | **Master Besaran TPP** | `/master/besaran-tpp` — 3 form terpisah (Struktural / Fungsional / Pelaksana), import `.xlsx` per jenis atau `.csv` | Per periode/induk/unit/jabatan lengkap; `jabatan_id = unit_id` untuk struktural |
 | 5 | **PTKP Tahunan** | `/master/ptkp` + import | Semua NIP + **Hard-Lock** |
 | 6 | **Penerima TPP** | `/master/bulanan` → Sync API | Jumlah NIP = jumlah ASN |
 | 7 | **Gaji, Kinerja, Cuti, Hukdis, NRB, Flag** | `/master/bulanan` import | Data periode lengkap |

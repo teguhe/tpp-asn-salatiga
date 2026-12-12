@@ -18,10 +18,12 @@ from pydantic import ValidationError
 def _payload(**overrides: object) -> dict[str, object]:
     base: dict[str, object] = {
         "periode": "2026-12",
-        "kode_opd": "DINKES",
-        "kode_unit": "PUSKESMAS-01",
-        "kode_jabatan": "KABID-01",
+        "induk_id": "117",
+        "unit_id": "120",
+        "jabatan_id": "120",
         "jenis_jabatan": "STRUKTURAL",
+        "nama_unit": "Subbagian Umum dan Kepegawaian",
+        "nama_jabatan": "Kepala Subbagian Umum dan Kepegawaian",
         "beban_kerja": "1500000",
         "prestasi_kerja": "1200000",
         "kondisi_kerja": "800000",
@@ -43,12 +45,18 @@ class TestTppBesaranCreate:
         assert model.periode == "2026-12"
         assert model.beban_kerja == Decimal("1500000")
         assert model.jenis_jabatan == "STRUKTURAL"
+        assert model.nama_unit == "Subbagian Umum dan Kepegawaian"
 
     def test_kode_dinormalisasi_uppercase(self) -> None:
-        model = TppBesaranCreate(**_payload(kode_opd="  dinkes  ", kode_unit="puskesmas-01"))
+        model = TppBesaranCreate(**_payload(induk_id="  117  ", unit_id=" 120 "))
 
-        assert model.kode_opd == "DINKES"
-        assert model.kode_unit == "PUSKESMAS-01"
+        assert model.induk_id == "117"
+        assert model.unit_id == "120"
+
+    def test_nama_dirapikan(self) -> None:
+        model = TppBesaranCreate(**_payload(nama_unit="  Subbagian   Umum  "))
+
+        assert model.nama_unit == "Subbagian Umum"
 
     def test_nominal_default_nol(self) -> None:
         payload = _payload()
@@ -88,7 +96,7 @@ class TestTppBesaranCreate:
 
     def test_kode_kosong_ditolak(self) -> None:
         with pytest.raises(ValidationError):
-            TppBesaranCreate(**_payload(kode_opd="   "))
+            TppBesaranCreate(**_payload(induk_id="   "))
 
 
 class TestTppBesaranUpdate:
@@ -135,6 +143,9 @@ class TestOpenApiContract:
             "/api/v1/masters/tpp-besaran/summary",
             "/api/v1/masters/tpp-besaran/{besaran_id}",
             "/api/v1/masters/tpp-besaran/bulk",
+            "/api/v1/masters/tpp-besaran/template",
+            "/api/v1/masters/tpp-besaran/import",
+            "/api/v1/masters/units",
         }
 
         assert expected.issubset(paths), f"Belum terdaftar: {sorted(expected - paths)}"

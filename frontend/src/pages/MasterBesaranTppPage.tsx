@@ -5,7 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { AlertCircle, Plus, RefreshCw, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { BesaranTppFormModal } from '@/components/besaran/BesaranTppFormModal';
+import { FungsionalBesaranForm } from '@/components/besaran/FungsionalBesaranForm';
+import { PelaksanaBesaranForm } from '@/components/besaran/PelaksanaBesaranForm';
+import { StrukturalBesaranForm } from '@/components/besaran/StrukturalBesaranForm';
 import { ImportPanel } from '@/components/master/ImportPanel';
 import { MoneyInput } from '@/components/besaran/MoneyInput';
 import {
@@ -22,6 +24,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { api, ApiError, buildQueryString } from '@/lib/api';
 import {
+  BESARAN_TEMPLATE_FILENAME,
   buildBulkPayload,
   computeTotalsWithDrafts,
   draftFromRow,
@@ -210,8 +213,8 @@ export function MasterBesaranTppPage() {
   // ------------------------------------------------------------------
   // Kolom grid
   // ------------------------------------------------------------------
-  const columns = useMemo<ColumnDef<TppBesaran>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<TppBesaran>[]>(() => {
+    const identityColumns: ColumnDef<TppBesaran>[] = [
       {
         id: 'no',
         header: () => t('besaran.columns.no'),
@@ -221,23 +224,53 @@ export function MasterBesaranTppPage() {
         ),
       },
       {
-        id: 'kode_opd',
-        header: () => t('besaran.columns.kodeOpd'),
-        size: 120,
-        cell: ({ row }) => <span className="font-mono-num font-medium">{row.original.kode_opd}</span>,
+        id: 'induk_id',
+        header: () => t('besaran.columns.indukId'),
+        size: 110,
+        cell: ({ row }) => (
+          <span className="font-mono-num font-medium">{row.original.induk_id}</span>
+        ),
       },
       {
-        id: 'kode_unit',
-        header: () => t('besaran.columns.kodeUnit'),
-        size: 140,
-        cell: ({ row }) => <span className="font-mono-num">{row.original.kode_unit}</span>,
+        id: 'unit_id',
+        header: () => t('besaran.columns.unitId'),
+        size: 130,
+        cell: ({ row }) => <span className="font-mono-num">{row.original.unit_id}</span>,
+      },
+    ];
+
+    if (activeTab !== 'STRUKTURAL') {
+      identityColumns.push({
+        id: 'jabatan_id',
+        header: () => t('besaran.columns.jabatanId'),
+        size: 150,
+        cell: ({ row }) => <span className="font-mono-num">{row.original.jabatan_id}</span>,
+      });
+    }
+
+    identityColumns.push(
+      {
+        id: 'nama_unit',
+        header: () => t('besaran.columns.namaUnit'),
+        size: 220,
+        cell: ({ row }) => (
+          <span className="truncate text-content-secondary">{row.original.nama_unit ?? '—'}</span>
+        ),
       },
       {
-        id: 'kode_jabatan',
-        header: () => t('besaran.columns.kodeJabatan'),
-        size: 140,
-        cell: ({ row }) => <span className="font-mono-num">{row.original.kode_jabatan}</span>,
+        id: 'nama_jabatan',
+        header: () => t('besaran.columns.namaJabatan'),
+        size: 240,
+        cell: ({ row }) => (
+          <span className="truncate text-content-primary">
+            {row.original.nama_jabatan ?? '—'}
+          </span>
+        ),
       },
+    );
+
+    return [
+      ...identityColumns,
       ...NOMINAL_FIELDS.map<ColumnDef<TppBesaran>>((field) => ({
         id: field,
         header: () => t(`besaran.columns.${field}`),
@@ -248,7 +281,7 @@ export function MasterBesaranTppPage() {
             value={effectiveNominal(row.original, field, drafts.get(row.original.id))}
             onChange={(value) => handleNominalChange(row.original, field, value)}
             disabled={!canWrite}
-            ariaLabel={`${t(`besaran.columns.${field}`)} ${row.original.kode_jabatan}`}
+            ariaLabel={`${t(`besaran.columns.${field}`)} ${row.original.nama_jabatan ?? row.original.jabatan_id}`}
           />
         ),
       })),
@@ -282,9 +315,8 @@ export function MasterBesaranTppPage() {
             </button>
           ) : null,
       },
-    ],
-    [canWrite, drafts, handleNominalChange, rowTotal, startIndex, t],
-  );
+    ];
+  }, [activeTab, canWrite, drafts, handleNominalChange, rowTotal, startIndex, t]);
 
   const activeSummary = summaryQuery.data?.find((row) => row.jenis_jabatan === activeTab);
 
@@ -444,7 +476,7 @@ export function MasterBesaranTppPage() {
           <CompactDataGrid<TppBesaran>
             data={rows}
             columns={columns}
-            frozenColumns={4}
+            frozenColumns={activeTab === 'STRUKTURAL' ? 5 : 6}
             getRowId={(row) => String(row.id)}
             emptyMessage={t('besaran.empty')}
             manualPagination={{
@@ -479,26 +511,46 @@ export function MasterBesaranTppPage() {
       </LedgerPanel>
 
       <ImportPanel
-        label={t('besaran.importTitle')}
-        description={t('besaran.importDescription')}
-        templatePath="/masters/tpp-besaran/template"
-        importPath="/masters/tpp-besaran/import"
-        templateFilename="master_tpp_besaran_template.xlsx"
+        key={activeTab}
+        label={t('besaran.importTitle', { jenis: JENIS_JABATAN_LABEL[activeTab] })}
+        description={t('besaran.importDescription', { jenis: JENIS_JABATAN_LABEL[activeTab] })}
+        templatePath={`/masters/tpp-besaran/template?jenis=${activeTab}`}
+        importPath={`/masters/tpp-besaran/import?jenis=${activeTab}`}
+        templateFilename={BESARAN_TEMPLATE_FILENAME[activeTab]}
+        accept=".xlsx,.xls,.csv"
         onImported={() => {
           void queryClient.invalidateQueries({ queryKey: ['tpp-besaran'] });
           void queryClient.invalidateQueries({ queryKey: ['tpp-besaran-summary'] });
+          void queryClient.invalidateQueries({ queryKey: ['master-units'] });
         }}
       />
 
-      {/* Modal tambah */}
-      <BesaranTppFormModal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        periode={periode}
-        jenisJabatan={activeTab}
-        isSaving={createMutation.isPending}
-        onSubmit={(payload) => createMutation.mutate(payload)}
-      />
+      {/* Modal tambah — form terpisah per jenis jabatan */}
+      {activeTab === 'STRUKTURAL' ? (
+        <StrukturalBesaranForm
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          periode={periode}
+          isSaving={createMutation.isPending}
+          onSubmit={(payload) => createMutation.mutate(payload)}
+        />
+      ) : activeTab === 'FUNGSIONAL' ? (
+        <FungsionalBesaranForm
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          periode={periode}
+          isSaving={createMutation.isPending}
+          onSubmit={(payload) => createMutation.mutate(payload)}
+        />
+      ) : (
+        <PelaksanaBesaranForm
+          open={createOpen}
+          onClose={() => setCreateOpen(false)}
+          periode={periode}
+          isSaving={createMutation.isPending}
+          onSubmit={(payload) => createMutation.mutate(payload)}
+        />
+      )}
 
       {/* Konfirmasi hapus */}
       <DestructiveConfirmModal
@@ -512,7 +564,7 @@ export function MasterBesaranTppPage() {
         title={t('besaran.deleteTitle')}
         message={t('besaran.deleteMessage', {
           key: deleteTarget
-            ? `${deleteTarget.kode_opd}/${deleteTarget.kode_unit}/${deleteTarget.kode_jabatan}`
+            ? `${deleteTarget.induk_id}/${deleteTarget.unit_id}/${deleteTarget.jabatan_id}`
             : '',
         })}
         isLoading={deleteMutation.isPending}

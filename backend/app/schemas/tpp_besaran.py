@@ -1,7 +1,8 @@
-"""Skema Master Besaran TPP bulanan (per OPD/unit/jabatan)."""
+"""Skema Master Besaran TPP bulanan (per induk/unit/jabatan)."""
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal
@@ -13,6 +14,18 @@ MAX_NOMINAL = Decimal("9999999999999.99")
 
 JenisJabatanLiteral = Literal["STRUKTURAL", "FUNGSIONAL", "PELAKSANA"]
 
+_WHITESPACE = re.compile(r"\s+")
+
+
+def normalize_name(value: str | None) -> str | None:
+    """Rapikan label (hapus spasi ganda di tepi/tengah) tanpa ubah kapitalisasi."""
+    if value is None:
+        return None
+
+    cleaned = _WHITESPACE.sub(" ", value).strip()
+
+    return cleaned or None
+
 
 class TppBesaranBase(BaseModel):
     """Payload dasar besaran TPP (dipakai create & bulk)."""
@@ -21,10 +34,13 @@ class TppBesaranBase(BaseModel):
         pattern=PERIODE_PATTERN,
         description="Periode bulanan `YYYY-MM` (01–12).",
     )
-    kode_opd: str = Field(min_length=1, max_length=50)
-    kode_unit: str = Field(min_length=1, max_length=50)
-    kode_jabatan: str = Field(min_length=1, max_length=50)
+    induk_id: str = Field(min_length=1, max_length=50)
+    unit_id: str = Field(min_length=1, max_length=50)
+    jabatan_id: str = Field(min_length=1, max_length=50)
     jenis_jabatan: JenisJabatanLiteral
+
+    nama_unit: str | None = Field(default=None, max_length=200)
+    nama_jabatan: str | None = Field(default=None, max_length=200)
 
     # 4 komponen reguler.
     beban_kerja: Decimal = Field(default=Decimal("0"), ge=0, le=MAX_NOMINAL)
@@ -38,7 +54,7 @@ class TppBesaranBase(BaseModel):
     tambahan_kondisi_kerja: Decimal = Field(default=Decimal("0"), ge=0, le=MAX_NOMINAL)
     tambahan_kelangkaan_profesi: Decimal = Field(default=Decimal("0"), ge=0, le=MAX_NOMINAL)
 
-    @field_validator("kode_opd", "kode_unit", "kode_jabatan")
+    @field_validator("induk_id", "unit_id", "jabatan_id")
     @classmethod
     def _normalize_code(cls, value: str) -> str:
         normalized = value.strip().upper()
@@ -48,6 +64,11 @@ class TppBesaranBase(BaseModel):
 
         return normalized
 
+    @field_validator("nama_unit", "nama_jabatan")
+    @classmethod
+    def _normalize_label(cls, value: str | None) -> str | None:
+        return normalize_name(value)
+
 
 class TppBesaranCreate(TppBesaranBase):
     """Permintaan tambah satu baris besaran TPP."""
@@ -56,10 +77,13 @@ class TppBesaranCreate(TppBesaranBase):
 class TppBesaranUpdate(BaseModel):
     """Perubahan sebagian (semua field opsional)."""
 
-    kode_opd: str | None = Field(default=None, min_length=1, max_length=50)
-    kode_unit: str | None = Field(default=None, min_length=1, max_length=50)
-    kode_jabatan: str | None = Field(default=None, min_length=1, max_length=50)
+    induk_id: str | None = Field(default=None, min_length=1, max_length=50)
+    unit_id: str | None = Field(default=None, min_length=1, max_length=50)
+    jabatan_id: str | None = Field(default=None, min_length=1, max_length=50)
     jenis_jabatan: JenisJabatanLiteral | None = None
+
+    nama_unit: str | None = Field(default=None, max_length=200)
+    nama_jabatan: str | None = Field(default=None, max_length=200)
 
     beban_kerja: Decimal | None = Field(default=None, ge=0, le=MAX_NOMINAL)
     prestasi_kerja: Decimal | None = Field(default=None, ge=0, le=MAX_NOMINAL)
@@ -70,10 +94,15 @@ class TppBesaranUpdate(BaseModel):
     tambahan_kondisi_kerja: Decimal | None = Field(default=None, ge=0, le=MAX_NOMINAL)
     tambahan_kelangkaan_profesi: Decimal | None = Field(default=None, ge=0, le=MAX_NOMINAL)
 
-    @field_validator("kode_opd", "kode_unit", "kode_jabatan")
+    @field_validator("induk_id", "unit_id", "jabatan_id")
     @classmethod
     def _normalize_optional_code(cls, value: str | None) -> str | None:
         return value.strip().upper() if value else value
+
+    @field_validator("nama_unit", "nama_jabatan")
+    @classmethod
+    def _normalize_optional_label(cls, value: str | None) -> str | None:
+        return normalize_name(value)
 
 
 class TppBesaranResponse(TppBesaranBase):
@@ -125,3 +154,20 @@ class TppBesaranSummaryRow(BaseModel):
     total_tambahan_kondisi_kerja: Decimal
     total_tambahan_kelangkaan_profesi: Decimal
     grand_total: Decimal
+
+
+class MasterUnitResponse(BaseModel):
+    """Satu unit kerja pada master hierarki induk → unit."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    unit_id: str
+    induk_id: str | None = None
+    nama_unit: str
+
+
+class MasterUnitListResponse(BaseModel):
+    """Daftar unit kerja (untuk dropdown form besaran struktural)."""
+
+    items: list[MasterUnitResponse]
+    total: int

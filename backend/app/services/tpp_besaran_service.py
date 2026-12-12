@@ -1,8 +1,9 @@
-"""Service Master Besaran TPP bulanan (CRUD + bulk upsert + rekap)."""
+"""Service Master Besaran TPP bulanan (CRUD + bulk upsert + rekap + unit)."""
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable, Mapping, Sequence
 from decimal import Decimal
 from typing import Any
 
@@ -10,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, NotFoundError
+from app.models.system import MasterUnit
 from app.models.tpp_besaran import MasterTppBesaran
 from app.models.user import User
 from app.schemas.tpp_besaran import (
@@ -17,6 +19,7 @@ from app.schemas.tpp_besaran import (
     TppBesaranCreate,
     TppBesaranSummaryRow,
     TppBesaranUpdate,
+    normalize_name,
 )
 
 logger = logging.getLogger(__name__)
@@ -47,18 +50,18 @@ async def _ensure_unique(
     db: AsyncSession,
     *,
     periode: str,
-    kode_opd: str,
-    kode_unit: str,
-    kode_jabatan: str,
+    induk_id: str,
+    unit_id: str,
+    jabatan_id: str,
     jenis_jabatan: str,
     exclude_id: int | None = None,
 ) -> None:
-    """Cegah duplikasi kombinasi kunci (periode + OPD + unit + jabatan + jenis)."""
+    """Cegah duplikasi kombinasi kunci (periode + induk + unit + jabatan + jenis)."""
     query = select(MasterTppBesaran.id).where(
         MasterTppBesaran.periode == periode,
-        MasterTppBesaran.kode_opd == kode_opd,
-        MasterTppBesaran.kode_unit == kode_unit,
-        MasterTppBesaran.kode_jabatan == kode_jabatan,
+        MasterTppBesaran.induk_id == induk_id,
+        MasterTppBesaran.unit_id == unit_id,
+        MasterTppBesaran.jabatan_id == jabatan_id,
         MasterTppBesaran.jenis_jabatan == jenis_jabatan,
     )
 
@@ -69,7 +72,7 @@ async def _ensure_unique(
 
     if existing is not None:
         raise ConflictError(
-            f"Besaran untuk {kode_opd}/{kode_unit}/{kode_jabatan} "
+            f"Besaran untuk {induk_id}/{unit_id}/{jabatan_id} "
             f"({jenis_jabatan}) pada periode {periode} sudah ada.",
         )
 
@@ -92,9 +95,11 @@ async def list_besaran(
     if search:
         pattern = f"%{search.strip()}%"
         conditions.append(
-            MasterTppBesaran.kode_opd.ilike(pattern)
-            | MasterTppBesaran.kode_unit.ilike(pattern)
-            | MasterTppBesaran.kode_jabatan.ilike(pattern),
+            MasterTppBesaran.induk_id.ilike(pattern)
+            | MasterTppBesaran.unit_id.ilike(pattern)
+            | MasterTppBesaran.jabatan_id.ilike(pattern)
+            | MasterTppBesaran.nama_unit.ilike(pattern)
+            | MasterTppBesaran.nama_jabatan.ilike(pattern),
         )
 
     count_query = select(func.count()).select_from(MasterTppBesaran).where(*conditions)
@@ -105,9 +110,9 @@ async def list_besaran(
         .where(*conditions)
         .order_by(
             MasterTppBesaran.jenis_jabatan,
-            MasterTppBesaran.kode_opd,
-            MasterTppBesaran.kode_unit,
-            MasterTppBesaran.kode_jabatan,
+            MasterTppBesaran.induk_id,
+            MasterTppBesaran.unit_id,
+            MasterTppBesaran.jabatan_id,
         )
         .offset((page - 1) * page_size)
         .limit(page_size)
@@ -193,10 +198,6 @@ async def summary_besaran(db: AsyncSession, *, periode: str) -> list[TppBesaranS
 
     # Pastikan ketiga jenis jabatan selalu muncul (nilai nol bila kosong).
     present = {row.jenis_jabatan for row in result}
-    empty_template = {
-        "jumlah": 0,
-        "grand_total": Decimal("0"),
-    }
 
     for jenis in ("STRUKTURAL", "FUNGSIONAL", "PELAKSANA"):
         if jenis in present:
@@ -205,7 +206,7 @@ async def summary_besaran(db: AsyncSession, *, periode: str) -> list[TppBesaranS
         result.append(
             TppBesaranSummaryRow(
                 jenis_jabatan=jenis,  # type: ignore[arg-type]
-                jumlah=empty_template["jumlah"],
+                jumlah=0,
                 total_beban_kerja=Decimal("0"),
                 total_prestasi_kerja=Decimal("0"),
                 total_kondisi_kerja=Decimal("0"),
@@ -231,9 +232,9 @@ async def create_besaran(
     await _ensure_unique(
         db,
         periode=payload.periode,
-        kode_opd=payload.kode_opd,
-        kode_unit=payload.kode_unit,
-        kode_jabatan=payload.kode_jabatan,
+        induk_id=payload.induk_id,
+        unit_id=payload.unit_id,
+        jabatan_id=payload.jabatan_id,
         jenis_jabatan=payload.jenis_jabatan,
     )
 
@@ -262,9 +263,9 @@ async def update_besaran(
     await _ensure_unique(
         db,
         periode=besaran.periode,
-        kode_opd=changes.get("kode_opd", besaran.kode_opd),
-        kode_unit=changes.get("kode_unit", besaran.kode_unit),
-        kode_jabatan=changes.get("kode_jabatan", besaran.kode_jabatan),
+        induk_id=changes.get("induk_id", besaran.induk_id),
+        unit_id=changes.get("unit_id", besaran.unit_id),
+        jabatan_id=changes.get("jabatan_id", besaran.jabatan_id),
         jenis_jabatan=changes.get("jenis_jabatan", besaran.jenis_jabatan),
         exclude_id=besaran.id,
     )
@@ -297,9 +298,9 @@ async def bulk_upsert(
     for item in items:
         key = (
             item.periode,
-            item.kode_opd,
-            item.kode_unit,
-            item.kode_jabatan,
+            item.induk_id,
+            item.unit_id,
+            item.jabatan_id,
             item.jenis_jabatan,
         )
 
@@ -316,9 +317,9 @@ async def bulk_upsert(
             await _ensure_unique(
                 db,
                 periode=item.periode,
-                kode_opd=item.kode_opd,
-                kode_unit=item.kode_unit,
-                kode_jabatan=item.kode_jabatan,
+                induk_id=item.induk_id,
+                unit_id=item.unit_id,
+                jabatan_id=item.jabatan_id,
                 jenis_jabatan=item.jenis_jabatan,
                 exclude_id=besaran.id,
             )
@@ -328,9 +329,9 @@ async def bulk_upsert(
                 await db.execute(
                     select(MasterTppBesaran).where(
                         MasterTppBesaran.periode == item.periode,
-                        MasterTppBesaran.kode_opd == item.kode_opd,
-                        MasterTppBesaran.kode_unit == item.kode_unit,
-                        MasterTppBesaran.kode_jabatan == item.kode_jabatan,
+                        MasterTppBesaran.induk_id == item.induk_id,
+                        MasterTppBesaran.unit_id == item.unit_id,
+                        MasterTppBesaran.jabatan_id == item.jabatan_id,
                         MasterTppBesaran.jenis_jabatan == item.jenis_jabatan,
                     ),
                 )
@@ -342,9 +343,9 @@ async def bulk_upsert(
             else:
                 besaran = MasterTppBesaran(
                     periode=item.periode,
-                    kode_opd=item.kode_opd,
-                    kode_unit=item.kode_unit,
-                    kode_jabatan=item.kode_jabatan,
+                    induk_id=item.induk_id,
+                    unit_id=item.unit_id,
+                    jabatan_id=item.jabatan_id,
                     jenis_jabatan=item.jenis_jabatan,
                     created_by=actor.id,
                 )
@@ -353,7 +354,7 @@ async def bulk_upsert(
 
         payload = item.model_dump(exclude={"id"})
 
-        for field_name in NOMINAL_FIELDS:
+        for field_name in (*NOMINAL_FIELDS, "nama_unit", "nama_jabatan"):
             setattr(besaran, field_name, payload[field_name])
 
         besaran.updated_by = actor.id
@@ -371,3 +372,150 @@ async def delete_besaran(db: AsyncSession, *, besaran_id: int) -> MasterTppBesar
     await db.flush()
 
     return besaran
+
+
+async def import_rows(
+    db: AsyncSession,
+    *,
+    rows: Sequence[Mapping[str, Any]],
+    actor: User,
+) -> tuple[int, int, int]:
+    """Upsert baris hasil import per (periode, induk, unit, jabatan, jenis).
+
+    Returns:
+        `(created, updated, units_synced)`.
+    """
+    created = 0
+    updated = 0
+
+    for row in rows:
+        existing = (
+            await db.execute(
+                select(MasterTppBesaran).where(
+                    MasterTppBesaran.periode == row["periode"],
+                    MasterTppBesaran.induk_id == row["induk_id"],
+                    MasterTppBesaran.unit_id == row["unit_id"],
+                    MasterTppBesaran.jabatan_id == row["jabatan_id"],
+                    MasterTppBesaran.jenis_jabatan == row["jenis_jabatan"],
+                ),
+            )
+        ).scalar_one_or_none()
+
+        values = {
+            "nama_unit": row.get("nama_unit"),
+            "nama_jabatan": row.get("nama_jabatan"),
+            **{field: row[field] for field in NOMINAL_FIELDS},
+        }
+
+        if existing is None:
+            db.add(
+                MasterTppBesaran(
+                    periode=str(row["periode"]),
+                    induk_id=str(row["induk_id"]),
+                    unit_id=str(row["unit_id"]),
+                    jabatan_id=str(row["jabatan_id"]),
+                    jenis_jabatan=str(row["jenis_jabatan"]),
+                    created_by=actor.id,
+                    **values,
+                ),
+            )
+            created += 1
+        else:
+            for field_name, field_value in values.items():
+                setattr(existing, field_name, field_value)
+
+            existing.updated_by = actor.id
+            updated += 1
+
+    units_synced = await upsert_units(db, rows)
+    await db.flush()
+
+    return created, updated, units_synced
+
+
+# ======================================================================
+# Master unit (hierarki induk OPD → unit posisi)
+# ======================================================================
+async def list_units(
+    db: AsyncSession,
+    *,
+    induk_id: str | None = None,
+    search: str | None = None,
+    limit: int = 1000,
+) -> tuple[list[MasterUnit], int]:
+    """Daftar unit kerja untuk dropdown (opsional per induk / kata kunci)."""
+    conditions = []
+
+    if induk_id:
+        conditions.append(MasterUnit.induk_id == induk_id.strip().upper())
+
+    if search:
+        pattern = f"%{search.strip()}%"
+        conditions.append(
+            MasterUnit.unit_id.ilike(pattern)
+            | MasterUnit.nama_unit.ilike(pattern)
+            | MasterUnit.induk_id.ilike(pattern),
+        )
+
+    count_query = select(func.count()).select_from(MasterUnit)
+    query = select(MasterUnit)
+
+    if conditions:
+        count_query = count_query.where(*conditions)
+        query = query.where(*conditions)
+
+    total = int((await db.execute(count_query)).scalar_one())
+    rows = (
+        (
+            await db.execute(
+                query.order_by(MasterUnit.induk_id, MasterUnit.unit_id).limit(limit),
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    return list(rows), total
+
+
+async def upsert_units(
+    db: AsyncSession,
+    rows: Iterable[Mapping[str, Any]],
+) -> int:
+    """Simpan/perbarui `master_unit` dari baris import besaran.
+
+    Baris tanpa `unit_id` atau `nama_unit` dilewati. `induk_id` kosong
+    diperlakukan sebagai unit akar (sama dengan `unit_id`).
+
+    Returns:
+        Jumlah baris unit yang dibuat atau diperbarui.
+    """
+    touched = 0
+    seen: set[str] = set()
+
+    for row in rows:
+        unit_id = str(row.get("unit_id") or "").strip().upper()
+        nama_unit = normalize_name(
+            str(row.get("nama_unit") or "") or None,
+        )
+
+        if not unit_id or not nama_unit or unit_id in seen:
+            continue
+
+        seen.add(unit_id)
+        induk_id = str(row.get("induk_id") or "").strip().upper() or unit_id
+
+        unit = await db.get(MasterUnit, unit_id)
+
+        if unit is None:
+            unit = MasterUnit(unit_id=unit_id, induk_id=induk_id, nama_unit=nama_unit)
+            db.add(unit)
+        else:
+            unit.induk_id = induk_id
+            unit.nama_unit = nama_unit
+
+        touched += 1
+
+    await db.flush()
+
+    return touched

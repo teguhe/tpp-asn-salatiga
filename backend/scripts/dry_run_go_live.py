@@ -133,7 +133,7 @@ async def cleanup(db, *, periode: str, year: int, created_opd: bool, created_loc
     await db.execute(
         delete(MasterTppBesaran).where(
             MasterTppBesaran.periode == periode,
-            MasterTppBesaran.kode_unit == UNIT,
+            MasterTppBesaran.unit_id == UNIT,
         ),
     )
 
@@ -262,7 +262,7 @@ async def run_dry_run(periode: str) -> list[Step]:
             await db.execute(
                 delete(MasterTppBesaran).where(
                     MasterTppBesaran.periode == periode,
-                    MasterTppBesaran.kode_unit == UNIT,
+                    MasterTppBesaran.unit_id == UNIT,
                 ),
             )
             await db.flush()
@@ -270,9 +270,9 @@ async def run_dry_run(periode: str) -> list[Step]:
             db.add(
                 MasterTppBesaran(
                     periode=periode,
-                    kode_opd=UNIT,
-                    kode_unit=UNIT,
-                    kode_jabatan=JABATAN,
+                    induk_id=UNIT,
+                    unit_id=UNIT,
+                    jabatan_id=JABATAN,
                     jenis_jabatan="PELAKSANA",
                     beban_kerja=Decimal("3600000"),
                     prestasi_kerja=Decimal("2700000"),

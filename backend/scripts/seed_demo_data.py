@@ -213,7 +213,7 @@ async def seed(periode: str, unit_id: str, *, reset: bool) -> int:
         await db.execute(
             delete(MasterTppBesaran).where(
                 MasterTppBesaran.periode == periode,
-                MasterTppBesaran.kode_unit == unit_id,
+                MasterTppBesaran.unit_id == unit_id,
             ),
         )
         await db.execute(
@@ -251,9 +251,9 @@ async def seed(periode: str, unit_id: str, *, reset: bool) -> int:
             db.add(
                 MasterTppBesaran(
                     periode=periode,
-                    kode_opd=unit_id,
-                    kode_unit=unit_id,
-                    kode_jabatan=employee["kode_jabatan"],
+                    induk_id=unit_id,
+                    unit_id=unit_id,
+                    jabatan_id=employee["kode_jabatan"],
                     jenis_jabatan=employee["jenis_jabatan"],
                     created_by=actor.id,
                     **BESARAN,

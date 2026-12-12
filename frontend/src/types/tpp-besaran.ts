@@ -3,6 +3,11 @@
  *
  * Seluruh nominal dikirim/diterima sebagai **string** (Decimal backend)
  * untuk menjaga presisi; konversi ke number hanya untuk tampilan.
+ *
+ * Istilah identitas mengikuti data sumber (e-SIMPEG/SIPD):
+ * - `induk_id`   : kode OPD/induk unit.
+ * - `unit_id`    : kode unit kerja/posisi.
+ * - `jabatan_id` : kode jabatan; STRUKTURAL → sama dengan `unit_id`.
  */
 
 export type JenisJabatan = 'STRUKTURAL' | 'FUNGSIONAL' | 'PELAKSANA';
@@ -30,10 +35,12 @@ export type NominalField = (typeof NOMINAL_FIELDS)[number];
 export interface TppBesaran {
   id: number;
   periode: string;
-  kode_opd: string;
-  kode_unit: string;
-  kode_jabatan: string;
+  induk_id: string;
+  unit_id: string;
+  jabatan_id: string;
   jenis_jabatan: JenisJabatan;
+  nama_unit: string | null;
+  nama_jabatan: string | null;
   beban_kerja: string;
   prestasi_kerja: string;
   kondisi_kerja: string;
@@ -82,10 +89,12 @@ export interface TppBesaranSummaryRow {
 /** Payload create/update (nilai nominal berupa string desimal). */
 export interface TppBesaranPayload {
   periode: string;
-  kode_opd: string;
-  kode_unit: string;
-  kode_jabatan: string;
+  induk_id: string;
+  unit_id: string;
+  jabatan_id: string;
   jenis_jabatan: JenisJabatan;
+  nama_unit: string | null;
+  nama_jabatan: string | null;
   beban_kerja: string;
   prestasi_kerja: string;
   kondisi_kerja: string;
@@ -110,8 +119,23 @@ export interface TppBesaranBulkResponse {
   items: TppBesaran[];
 }
 
+/** Satu unit kerja pada master hierarki induk OPD → unit posisi. */
+export interface MasterUnit {
+  unit_id: string;
+  induk_id: string | null;
+  nama_unit: string;
+}
+
+export interface MasterUnitListResponse {
+  items: MasterUnit[];
+  total: number;
+}
+
 /** Draf perubahan nominal per id baris. */
 export type TppBesaranDraft = Record<NominalField, number>;
+
+/** Nilai 8 komponen nominal pada form (number untuk input uang). */
+export type NominalState = Record<NominalField, number>;
 
 /** Nilai total per komponen (untuk footer ringkasan). */
 export type NominalTotals = Record<NominalField, number> & { grandTotal: number };

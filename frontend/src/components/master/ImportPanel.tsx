@@ -20,6 +20,8 @@ interface ImportPanelProps {
   importPath: string;
   /** Nama berkas cadangan saat unduh template. */
   templateFilename: string;
+  /** Ekstensi berkas yang diterima (default `.xlsx,.xls`). */
+  accept?: string;
   onImported?: () => void;
   className?: string;
 }
@@ -34,6 +36,7 @@ export function ImportPanel({
   templatePath,
   importPath,
   templateFilename,
+  accept = '.xlsx,.xls',
   onImported,
   className,
 }: ImportPanelProps) {
@@ -119,7 +122,7 @@ export function ImportPanel({
           <input
             ref={inputRef}
             type="file"
-            accept=".xlsx,.xls"
+            accept={accept}
             className="hidden"
             data-testid={TestIds.importFileInput}
             disabled={busy}
