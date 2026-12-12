@@ -6,6 +6,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type Cell,
   type ColumnDef,
   type SortingState,
 } from '@tanstack/react-table';
@@ -19,6 +20,39 @@ import { usePrintMode } from '@/lib/usePrintMode';
 import { Pagination } from './Pagination';
 
 const DEFAULT_PAGE_SIZE = 25;
+
+/**
+ * Render isi sel grid tanpa membuat komponen baru pada setiap render.
+ *
+ * `@tanstack/react-table` v8.20 memperlakukan **semua** fungsi `cell` sebagai
+ * komponen (`isReactComponent` menganggap function = komponen), sehingga
+ * `flexRender` memakai `React.createElement(fn)` dengan identitas fungsi yang
+ * berubah setiap definisi kolom dibangun ulang. Akibatnya sel berisi input
+ * (mis. `MoneyInput`/`CountInput`) di-unmount lalu mount ulang pada setiap
+ * ketikan → fokus hilang dan hanya satu digit tersimpan.
+ *
+ * Fungsi ini memanggil renderer sel secara langsung (kecuali komponen kelas)
+ * agar elemen hasilnya mempertahankan tipe stabil dan DOM input tidak diganti.
+ */
+function renderCellContent<TData>(cell: Cell<TData, unknown>): ReactNode {
+  const renderer = cell.column.columnDef.cell;
+
+  if (!renderer) {
+    return null;
+  }
+
+  if (typeof renderer === 'function') {
+    const prototype = (renderer as { prototype?: { isReactComponent?: boolean } }).prototype;
+
+    if (prototype?.isReactComponent) {
+      return flexRender(renderer, cell.getContext());
+    }
+
+    return (renderer as (context: unknown) => ReactNode)(cell.getContext());
+  }
+
+  return renderer;
+}
 
 function SortIndicator({ direction }: { direction: false | 'asc' | 'desc' }) {
   if (direction === 'asc') {
@@ -237,7 +271,7 @@ export function CompactDataGrid<TData>({
                           paddingBottom: 'var(--grid-cell-padding-y)',
                         }}
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {renderCellContent(cell)}
                       </td>
                     );
                   })}
