@@ -6,7 +6,7 @@ Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja
 
 > **Status:** **Phase 1–3 selesai + progres Phase 4** — monorepo, Docker Compose, design system *Salatiga Civic Ledger*, komponen grid high-density, App Shell 7 fitur wajib, i18n, stylesheet cetak F4, **skema database + migrasi Alembic**, **backend keamanan** (Firebase/Google, RBAC 5 role, guard, audit trail, setting, API Key, backup terenkripsi), serta **Master Besaran TPP bulanan** (backend API + form frontend) dan **template Excel `master_tpp_tariffs`**. Lanjut Phase 4 (PTKP Hard-Lock, Calculation Engine, Penetapan Pencairan, PDF F4) sesuai [`tasks.md`](tasks.md).
 >
-> **Verifikasi terkini:** backend **323 test lulus** + `ruff` 0 error; frontend **37 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses.
+> **Verifikasi terkini:** backend **341 test lulus** + `ruff` 0 error; frontend **37 test lulus** + `tsc --noEmit` 0 error + `vite build` sukses. CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 >
 > ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** sudah di-seed (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json).
 >
@@ -72,6 +72,7 @@ tpp-asn-salatiga/
 | [`design.md`](design.md) | Design tokens, tipografi, komponen UI wajib, print F4 |
 | [`agents.md`](agents.md) | Peran agen, aturan non-negotiable, protokol handoff |
 | [`tasks.md`](tasks.md) | Urutan pekerjaan Phase 1–6 |
+| [`README-DEPLOY.md`](README-DEPLOY.md) | Panduan deployment VPS AlmaLinux: Docker Compose, PostgreSQL eksternal, TLS, backup, update, troubleshooting |
 | [`step-by-step-prompts.md`](step-by-step-prompts.md) | Prompt eksekusi per fase |
 | [`initial-prompt.md`](initial-prompt.md) | Prompt bootstrapping sesi pertama |
 

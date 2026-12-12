@@ -176,7 +176,15 @@
 - ✅ **5.9 i18n** — paritas kunci `id.json` dan `en.json` **694/694** tanpa selisih, mencakup seluruh halaman Phase 5.
 - Frontend **37 test lulus**, `tsc` 0 error, `vite build` sukses.
 
-## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
+## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux
+- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
 - [ ] **6.2** Tulis test integrasi keamanan RBAC, **Penetapan Pencairan** (Select All/Partial, blokir double-approve 1 NIP/periode, revoke & re-approve, isolasi Outbound REST API hanya baca `APPROVED`), Periode Maksimal, PTKP Hard-Lock, Super Admin exclusive routes, dan Outbound API Key expiry + logging.
 - [ ] **6.3** Uji cetak visual (`@media print` & PDF download) ukuran kertas **F4 (`215mm × 330mm`)** untuk Lampiran B.1–B.6, C.1, Bukti Penetapan Pencairan, dan Disiplin Kinerja.
 - [ ] **6.4** Uji `docker compose up --build` (multi-stage build, healthcheck FastAPI/Nginx & koneksi ke database eksternal) dan tulis panduan deployment `README-DEPLOY.md` khusus VPS AlmaLinux (termasuk firewalld, akses host database eksternal, & SELinux volume flags `:Z`).
+
+### Progres Phase 6 (QA & Deployment)
+- ✅ **CI GitHub Actions** (`.github/workflows/ci.yml`): job backend (`compileall`, `ruff`, `pytest`, `alembic upgrade head --sql`) dan frontend (`tsc --noEmit`, `eslint`, `vitest`, `vite build` + artefak `dist`).
+- ✅ **`README-DEPLOY.md`** lengkap: prasyarat AlmaLinux, instalasi Docker + firewalld, PostgreSQL eksternal (`pg_hba`, uji koneksi), konfigurasi `.env` produksi (SECRET_KEY, Firebase service account, `VITE_ENABLE_MOCK_AUTH=false`), build & migrasi & seed, reverse proxy TLS (Caddy/Nginx, `client_max_body_size`), verifikasi pasca-deploy, backup terjadwal + offsite, prosedur update/rollback, troubleshooting, dan checklist keamanan.
+- ✅ **Validasi `docker compose config`** (backend + frontend, healthcheck, `extra_hosts: host.docker.internal:host-gateway`, volume backup `:Z`) menggunakan `.env.example`; default `VITE_APP_BUILD` diperbarui ke `2026.12.12-phase5`.
+- ✅ **Test guard QA** (`tests/test_guards.py`): dependency `require_roles`, `require_permission`, `ensure_unit_access`, konsistensi matriks permission — total backend **341 test lulus**, `ruff` 0 error.
+- ⏳ **Menunggu lingkungan**: `docker compose up --build` dengan Docker daemon + PostgreSQL nyata, verifikasi visual cetak F4 via WeasyPrint, dan perluasan test integrasi DB.
