@@ -135,6 +135,13 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | PATCH | `/api/v1/pengajuan/{master_id}/lock` | Super Admin, Admin Utama, Admin Kota |
 | PUT | `/api/v1/pengajuan/{master_id}/details` | Super Admin, Admin Utama, Admin Kota (ditolak saat terkunci) |
 | POST | `/api/v1/pengajuan/{master_id}/calculate` | Super Admin, Admin Utama, Admin Kota (Proses Hitung) |
+| GET | `/api/v1/pencairan/history-options` | Authenticated (Tahap 1 — riwayat pengajuan) |
+| POST | `/api/v1/pencairan/approve` | Super Admin, Admin Utama, Admin Kota (`pencairan.write`) |
+| GET | `/api/v1/pencairan/approvals` | Authenticated (riwayat penetapan) |
+| GET | `/api/v1/pencairan/approvals/{approval_id}` | Authenticated (snapshot item) |
+| POST | `/api/v1/pencairan/{approval_id}/revoke` | **Super Admin & Admin Utama** (`pencairan.write`) |
+| GET | `/api/v1/external/pencairan/summary` | **`X-API-Key`** scope `pencairan:read` |
+| GET | `/api/v1/external/pencairan/items` | **`X-API-Key`** scope `pencairan:read` |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |
@@ -171,6 +178,18 @@ result = calculate(CalculationInput(...))
 result.total_tpp_diperhitungkan  # Decimal
 result.snapshot                  # dict JSON (disimpan ke pengajuan_detail.calc_snapshot)
 ```
+
+## Outbound REST API Pencairan
+
+Endpoint eksternal `/api/v1/external/pencairan/*` **wajib** header `X-API-Key`
+(scope `pencairan:read`) dan **hanya membaca** `pencairan_approval_items`
+dengan `is_active_approved = TRUE` (snapshot immutable; tidak pernah membaca
+draft `pengajuan_detail`). Setiap panggilan dicatat ke `api_access_logs`.
+
+| Endpoint | Isi |
+| :--- | :--- |
+| `GET /summary?periode=&unit_id=` | Rekap bruto/PPh 21/BPJS/diterima per OPD & jenis ASN |
+| `GET /items?periode=&unit_id=&nip=` | Rincian ASN + `rincian_kriteria` + nomor penetapan + `approved_by_email` |
 
 ## Keamanan
 
