@@ -1,0 +1,57 @@
+"""CLI generator template Excel Master Data TPP.
+
+Jalankan dari folder `backend/`:
+
+    python -m scripts.generate_templates
+    python -m scripts.generate_templates --out templates
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+from app.services.xlsx_templates import (
+    TEMPLATE_FILENAME,
+    generate_master_tpp_tariffs_template,
+)
+
+logger = logging.getLogger("scripts.generate_templates")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Bangun parser argumen CLI."""
+    parser = argparse.ArgumentParser(
+        description="Generator template Excel Master Data TPP (e-TPP ASN Salatiga).",
+    )
+    parser.add_argument(
+        "--out",
+        default="templates",
+        help="Direktori keluaran template (default: templates).",
+    )
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Entry point CLI."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)-8s %(message)s")
+    args = build_parser().parse_args(argv)
+
+    output_dir = Path(args.out)
+    target = generate_master_tpp_tariffs_template(output_dir)
+
+    print("=" * 64)
+    print("Template berhasil dibuat")
+    print(f"  File      : {target}")
+    print("  Nama sheet: master_tpp_tariffs, Petunjuk, Referensi")
+    print(f"  Contoh    : {TEMPLATE_FILENAME} (5 baris contoh)")
+    print("=" * 64)
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

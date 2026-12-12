@@ -32,6 +32,8 @@ ignore = [
 "tests/*" = ["S101"]
 # File migrasi ditulis oleh Alembic (gaya generated) — abaikan batas baris.
 "alembic/versions/*" = ["E501"]
+# Konten panduan & baris contoh template Excel bersifat teks panjang.
+"app/services/xlsx_templates.py" = ["E501"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

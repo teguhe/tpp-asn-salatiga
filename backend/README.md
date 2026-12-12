@@ -67,6 +67,32 @@ Dokumentasi interaktif: `http://localhost:8000/api/docs`
 | `ruff check app tests alembic` | Lint |
 | `ruff format app tests alembic` | Format |
 
+## Template Import Excel
+
+Template siap-isi untuk master data tersedia di [`templates/`](templates):
+
+| Template | Sheet | Isi |
+| :--- | :--- | :--- |
+| `master_tpp_tariffs_template.xlsx` | `master_tpp_tariffs`, `Petunjuk`, `Referensi` | 13 kolom tarif Basic & Besaran TPP + 5 baris contoh + dropdown validasi |
+
+Buat ulang template (idempotent):
+
+```bash
+python -m scripts.generate_templates --out templates
+```
+
+Kolom template `master_tpp_tariffs`: `tahun`, `kategori_opd` (SETDA/INSPEKTORAT/PD_LAINNYA),
+`unit_id` (opsional), `jenis_asn` (PNS/PPPK), `jenis_jabatan`, `nama_jabatan_khusus`
+(opsional), `kelas_jabatan` (1–99), `basic_tpp`, `beban_kerja`, `prestasi_kerja`,
+`kondisi_kerja`, `kelangkaan_profesi`, `is_tambahan` (YA/TIDAK).
+
+Validasi & parsing tersedia lewat `app.services.xlsx_templates.read_master_tpp_tariffs_rows()`
+(mengembalikan baris valid + daftar error per baris/kolom) — dipakai importer Phase 4.
+Integritas dijaga `tests/test_xlsx_template.py` (12 test).
+
+> **Catatan:** baris 2–6 pada template adalah **CONTOH** — wajib dihapus/ditimpa
+> dengan data resmi **SK Wali Kota No. 800.1.12/491/2025** sebelum diimpor.
+
 ## Endpoint (Phase 3)
 
 | Method | Endpoint | Akses |
