@@ -5,6 +5,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { AppShell } from '@/layout';
+import { DashboardPage } from '@/pages/DashboardPage';
 import { FoundationPage } from '@/pages/FoundationPage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
@@ -33,7 +34,8 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<AppShell />}>
                   <Route index element={<Navigate to="/dashboard" replace />} />
-                  <Route path="dashboard" element={<FoundationPage />} />
+                  <Route path="dashboard" element={<DashboardPage />} />
+                  <Route path="status" element={<FoundationPage />} />
                   <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
                   <Route path="*" element={<PlaceholderPage />} />
                 </Route>

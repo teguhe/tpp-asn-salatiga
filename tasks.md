@@ -148,7 +148,7 @@
 
 ## Phase 5: Implementasi Halaman Frontend (Sesuai `design.md`)
 - [ ] **5.1** Halaman **Login Google** & layar **Maintenance Mode** + layar **Menunggu Aktivasi Akun**.
-- [ ] **5.2** Halaman **Dashboard** dengan **Executive Context Header Strip** (sapaan personal + deskripsi aplikasi), 4 KPI Sistem (Jumlah User, Jumlah Periode, Periode Awal, Periode Akhir), statistik TPP/Pajak/BPJS, dan progres pengajuan & pencairan OPD.
+- [x] **5.2** Halaman **Dashboard** dengan **Executive Context Header Strip** (sapaan personal + deskripsi aplikasi), 4 KPI Sistem (Jumlah User, Jumlah Periode, Periode Awal, Periode Akhir), statistik TPP/Pajak/BPJS, dan progres pengajuan & pencairan OPD.
 - [ ] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
 - [ ] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
 - [ ] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
@@ -162,8 +162,11 @@
 - [ ] **5.9** Lengkapi seluruh kunci bahasa di `locales/id.json` dan `locales/en.json`.
 - [ ] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
 
-## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux
-- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
+### Progres Frontend (Phase 5)
+- ✅ **5.2 Dashboard** — halaman `/dashboard` terhubung ke `GET /api/v1/dashboard/summary`: Executive Context Strip (sapaan personal, role/OPD, pill periode, status PTKP lock, quick actions), 4 KPI sistem, 4 kartu statistik (TPP bruto/netto, PPh 21, BPJS), tabel progres OPD (search, pagination, footer total), skeleton & error state, i18n ID/EN. Frontend **18 test lulus**, `tsc` 0 error, `vite build` sukses.
+- ✅ Form **Master Besaran TPP** (`/master/besaran-tpp`) — 3 tab jenis jabatan, inline edit 8 komponen, simpan massal, audit.
+
+## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
 - [ ] **6.2** Tulis test integrasi keamanan RBAC, **Penetapan Pencairan** (Select All/Partial, blokir double-approve 1 NIP/periode, revoke & re-approve, isolasi Outbound REST API hanya baca `APPROVED`), Periode Maksimal, PTKP Hard-Lock, Super Admin exclusive routes, dan Outbound API Key expiry + logging.
 - [ ] **6.3** Uji cetak visual (`@media print` & PDF download) ukuran kertas **F4 (`215mm × 330mm`)** untuk Lampiran B.1–B.6, C.1, Bukti Penetapan Pencairan, dan Disiplin Kinerja.
 - [ ] **6.4** Uji `docker compose up --build` (multi-stage build, healthcheck FastAPI/Nginx & koneksi ke database eksternal) dan tulis panduan deployment `README-DEPLOY.md` khusus VPS AlmaLinux (termasuk firewalld, akses host database eksternal, & SELinux volume flags `:Z`).

@@ -132,6 +132,60 @@
       "print": "F4 print stylesheet (215mm × 330mm)"
     }
   },
+  "dashboard": {
+    "greeting": "Welcome, {{name}} 👋",
+    "subtitle": "Operational summary of the Salatiga City e-TPP ASN application: TPP realization, taxes, health insurance, and OPD submission & disbursement progress.",
+    "loadError": "Failed to load dashboard summary.",
+    "refresh": "Reload",
+    "maintenanceOn": "Maintenance Mode",
+    "maintenanceOff": "Normal Operation",
+    "locked": "Locked",
+    "unlocked": "Not Locked",
+    "ptkpLabel": "PTKP {{tahun}}",
+    "ptkpHint": "PTKP hard-lock status for {{tahun}} (Coretax).",
+    "actions": {
+      "pengajuan": "TPP Submission",
+      "pencairan": "Disbursement Approval"
+    },
+    "kpi": {
+      "users": "Total Users",
+      "usersHint": "{{active}} active accounts",
+      "periods": "Total Periods",
+      "periodsHint": "Registered periods (01–14)",
+      "firstPeriod": "First Period",
+      "firstPeriodHint": "Earliest period",
+      "lastPeriod": "Last Period",
+      "lastPeriodHint": "Up to {{max}}"
+    },
+    "stats": {
+      "bruto": "Gross TPP",
+      "brutoHint": "Total calculated amount",
+      "netto": "TPP Received",
+      "nettoHint": "After income tax & health insurance",
+      "pph21": "Income Tax 21",
+      "pph21Hint": "Monthly TER, final period & final tax",
+      "bpjs": "Health Insurance",
+      "bpjsHint": "1% PPU + 4% APBD"
+    },
+    "panel": {
+      "title": "OPD Submission & Disbursement Progress",
+      "description": "{{locked}}/{{total}} submissions locked · {{cair}} disbursement approvals",
+      "totalOpd": "{{count}} OPD",
+      "searchPlaceholder": "Search OPD code/name…",
+      "empty": "No OPD data for this period yet."
+    },
+    "table": {
+      "no": "No",
+      "kodeOpd": "OPD Code",
+      "namaOpd": "OPD Name",
+      "pengajuan": "Submissions",
+      "locked": "Locked",
+      "asn": "Total ASN",
+      "bruto": "Gross TPP",
+      "diterima": "TPP Received",
+      "persenCair": "Disbursement Progress"
+    }
+  },
   "besaran": {
     "title": "TPP Amounts Master",
     "description": "Manage monthly TPP amounts per OPD, unit, and position: 4 regular components (Workload, Work Performance, Work Conditions, Professional Scarcity) and 4 additional components.",

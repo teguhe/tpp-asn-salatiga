@@ -132,6 +132,60 @@
       "print": "Stylesheet cetak F4 (215mm × 330mm)"
     }
   },
+  "dashboard": {
+    "greeting": "Selamat Datang, {{name}} 👋",
+    "subtitle": "Ringkasan operasional e-TPP ASN Pemerintah Kota Salatiga: realisasi TPP, pajak, BPJS, serta progres pengajuan & pencairan OPD.",
+    "loadError": "Gagal memuat ringkasan dashboard.",
+    "refresh": "Muat Ulang",
+    "maintenanceOn": "Mode Maintenance",
+    "maintenanceOff": "Operasional Normal",
+    "locked": "Terkunci",
+    "unlocked": "Belum Dikunci",
+    "ptkpLabel": "PTKP {{tahun}}",
+    "ptkpHint": "Status Hard-Lock PTKP tahun {{tahun}} (Coretax).",
+    "actions": {
+      "pengajuan": "Pengajuan TPP",
+      "pencairan": "Penetapan Pencairan"
+    },
+    "kpi": {
+      "users": "Jumlah User",
+      "usersHint": "{{active}} akun aktif",
+      "periods": "Jumlah Periode",
+      "periodsHint": "Periode terdaftar (01–14)",
+      "firstPeriod": "Periode Awal",
+      "firstPeriodHint": "Periode paling awal",
+      "lastPeriod": "Periode Akhir",
+      "lastPeriodHint": "Maksimal {{max}}"
+    },
+    "stats": {
+      "bruto": "TPP Bruto",
+      "brutoHint": "Total pagu diperhitungkan",
+      "netto": "TPP Diterima",
+      "nettoHint": "Setelah PPh 21 & BPJS",
+      "pph21": "PPh 21",
+      "pph21Hint": "TER, akhir periode & final",
+      "bpjs": "BPJS Kesehatan",
+      "bpjsHint": "1% PPU + 4% APBD"
+    },
+    "panel": {
+      "title": "Progres Pengajuan & Pencairan OPD",
+      "description": "{{locked}}/{{total}} pengajuan terkunci · {{cair}} penetapan pencairan",
+      "totalOpd": "{{count}} OPD",
+      "searchPlaceholder": "Cari kode/nama OPD…",
+      "empty": "Belum ada data OPD pada periode ini."
+    },
+    "table": {
+      "no": "No",
+      "kodeOpd": "Kode OPD",
+      "namaOpd": "Nama OPD",
+      "pengajuan": "Pengajuan",
+      "locked": "Terkunci",
+      "asn": "Jumlah ASN",
+      "bruto": "TPP Bruto",
+      "diterima": "TPP Diterima",
+      "persenCair": "Progres Cair"
+    }
+  },
   "besaran": {
     "title": "Master Besaran TPP",
     "description": "Kelola besaran TPP bulanan per OPD, unit, dan jabatan: 4 komponen reguler (Beban Kerja, Prestasi Kerja, Kondisi Kerja, Kelangkaan Profesi) serta 4 komponen tambahan.",
