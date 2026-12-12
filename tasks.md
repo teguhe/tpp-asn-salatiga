@@ -153,7 +153,7 @@
 - [x] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
 - [x] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
 - [x] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
-- [ ] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
+- [x] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
 - [ ] **5.8** Halaman **Setting**:
   - Tab `Periode Maksimal` & `Notifikasi Telegram` (hanya dirender & diakses `super_admin`).
   - Tab `Parameter Perhitungan`, `Setting Umum`, `Master Pengguna` (checklist custom menu Admin Kota + toggle aktif).
@@ -170,6 +170,7 @@
 - ✅ **5.3 Master Data Bulanan** — `/master/bulanan`: hub import 6 modul (gaji, kinerja, cuti, hukdis, NRB, flag khusus) dengan **unduh template** + upload + ringkasan hasil/error baris, serta kartu **Sync API Penerima TPP** (periode & OPD).
 - ✅ **5.4 PTKP Tahunan** — `/master/ptkp`: filter tahun, banner status lock, tabel (kategori TER A/B/C + badge ASN Baru), CRUD, import template, **Modal Pernyataan Hard-Lock Coretax**, dan **Tambah ASN Baru (Insert-Only)** pasca-lock.
 - ✅ **5.5 Master Khusus PPh 21 Final** — `/master/khusus-pph-final`: filter periode/OPD/kategori, tabel + total, modal CRUD 17 kolom, import template, **Hitung Otomatis**, dan **Cetak Lampiran C.1**.
+- ✅ **5.7 Monitoring, Export & Log Aktivitas** — `/monitoring` (tab TPP/PPh 21/BPJS, filter periode/OPD, kartu total, export TPP Bruto & Disiplin), `/monitoring/log-aktivitas` (filter modul/aksi/email/rentang tanggal, pagination server-side, badge aksi), dan `/export` (kartu unduhan TPP Bruto `.xlsx`, Disiplin `.xlsx`/`.pdf` F4, Lampiran C.1).
 - Frontend **35 test lulus**, `tsc` 0 error, `vite build` sukses.
 
 ## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).

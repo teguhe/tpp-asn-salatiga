@@ -6,11 +6,14 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { ToastProvider } from '@/context/ToastContext';
 import { AppShell } from '@/layout';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { ExportPage } from '@/pages/ExportPage';
 import { FoundationPage } from '@/pages/FoundationPage';
+import { LogAktivitasPage } from '@/pages/LogAktivitasPage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
 import { MasterBulananPage } from '@/pages/MasterBulananPage';
 import { MasterPphFinalPage } from '@/pages/MasterPphFinalPage';
 import { MasterPtkpPage } from '@/pages/MasterPtkpPage';
+import { MonitoringPage } from '@/pages/MonitoringPage';
 import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
 import { PengajuanListPage } from '@/pages/PengajuanListPage';
 import { PencairanPage } from '@/pages/PencairanPage';
@@ -50,6 +53,9 @@ export default function App() {
                   <Route path="proses/pengajuan" element={<PengajuanListPage />} />
                   <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
                   <Route path="proses/pencairan" element={<PencairanPage />} />
+                  <Route path="monitoring" element={<MonitoringPage />} />
+                  <Route path="monitoring/log-aktivitas" element={<LogAktivitasPage />} />
+                  <Route path="export" element={<ExportPage />} />
                   <Route path="*" element={<PlaceholderPage />} />
                 </Route>
               </Routes>

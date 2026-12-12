@@ -258,6 +258,93 @@
       "npwp": "Tax ID (NPWP)"
     }
   },
+  "monitoring": {
+    "title": "TPP, Income Tax & Health Insurance Monitoring",
+    "description": "Track TPP, income tax, and health insurance realization per OPD for the selected period.",
+    "periode": "Period",
+    "unitId": "OPD Code",
+    "unitPlaceholder": "Empty = all",
+    "tabs": {
+      "tpp": "TPP",
+      "pph21": "Income Tax",
+      "bpjs": "Health Insurance"
+    },
+    "no": "No",
+    "columns": {
+      "unit": "OPD Code",
+      "nama": "OPD Name",
+      "asn": "Total ASN",
+      "bruto": "Gross TPP",
+      "diperhitungkan": "Calculated TPP",
+      "diterima": "TPP Received",
+      "pphTpp": "TPP Income Tax",
+      "pphFinal": "Final Tax on Service Pay",
+      "kelebihan": "Overpayment",
+      "total": "Total",
+      "ppu": "PPU 1%",
+      "apbd": "APBD 4%"
+    },
+    "totalAsn": "Total ASN",
+    "totalBruto": "Total Gross TPP",
+    "totalDiterima": "Total Received",
+    "totalPph": "Total Income Tax",
+    "totalKelebihan": "Total Overpayment",
+    "totalBpjs": "Total Health Insurance",
+    "totalApbd": "Total APBD 4%",
+    "panelTitle": "Per-OPD Recap",
+    "panelDescription": "{{count}} OPD registered",
+    "records": "{{count}} ASN",
+    "exportBruto": "Export Gross TPP",
+    "exportDisiplin": "Export Discipline",
+    "refresh": "Reload",
+    "empty": "No monitoring data for this period yet.",
+    "loadError": "Failed to load monitoring data."
+  },
+  "logAktivitas": {
+    "title": "User Activity Log",
+    "description": "Audit trail of every user action: login, import, calculation, approval, revoke, and settings changes.",
+    "filters": {
+      "module": "Module",
+      "action": "Action",
+      "userEmail": "User Email",
+      "dateFrom": "From Date",
+      "dateTo": "To Date"
+    },
+    "columns": {
+      "waktu": "Time",
+      "user": "User",
+      "role": "Role",
+      "aksi": "Action",
+      "modul": "Module",
+      "target": "Target",
+      "ip": "IP"
+    },
+    "panelTitle": "Audit Trail",
+    "panelDescription": "{{total}} activities",
+    "refresh": "Reload",
+    "empty": "No activity logs for this filter yet.",
+    "loadError": "Failed to load activity logs."
+  },
+  "exportData": {
+    "title": "Export Data",
+    "description": "Download TPP, tax, health insurance, and discipline data as Excel/PDF ready for F4 printing.",
+    "periode": "Period",
+    "unitId": "OPD Code",
+    "unitPlaceholder": "Empty = all",
+    "panelTitle": "Download Center",
+    "panelDescription": "All downloads follow the selected period & OPD.",
+    "tppBrutoTitle": "Gross TPP Recap",
+    "tppBrutoDescription": "4 criteria + service pay + income tax + health insurance + net TPP per employee.",
+    "disiplinXlsxTitle": "Discipline (Excel)",
+    "disiplinXlsxDescription": "TL1–TMK, attendance %, DK deduction %, and disciplinary sanction per employee.",
+    "disiplinPdfTitle": "Discipline (PDF F4)",
+    "disiplinPdfDescription": "Portrait F4 print-ready version for signatures.",
+    "c1Title": "Attachment C.1 — Final Tax",
+    "c1Description": "Special final income tax master (Plt/Plh/Pj, study assignment, assigned) per OPD.",
+    "note": "Attachments B.1–B.6, Approval Evidence, and Bank Export per submission can be downloaded from the submission detail page.",
+    "noteLink": "Open TPP Submission",
+    "downloaded": "File downloaded successfully."
+  },
   "pencairan": {
     "title": "TPP Disbursement Approval",
     "description": "Approve the TPP amounts to disburse per OPD: pick a submission history, select employees (all/partial), then confirm the OPD Admin statement.",

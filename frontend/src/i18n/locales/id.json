@@ -258,6 +258,93 @@
       "npwp": "NPWP"
     }
   },
+  "monitoring": {
+    "title": "Monitoring TPP, PPh 21 & BPJS",
+    "description": "Pantau realisasi TPP, PPh 21, dan BPJS Kesehatan per OPD pada periode terpilih.",
+    "periode": "Periode",
+    "unitId": "Kode OPD",
+    "unitPlaceholder": "Kosong = semua",
+    "tabs": {
+      "tpp": "TPP",
+      "pph21": "PPh 21",
+      "bpjs": "BPJS"
+    },
+    "no": "No",
+    "columns": {
+      "unit": "Kode OPD",
+      "nama": "Nama OPD",
+      "asn": "Jumlah ASN",
+      "bruto": "TPP Bruto",
+      "diperhitungkan": "TPP Diperhitungkan",
+      "diterima": "TPP Diterima",
+      "pphTpp": "PPh 21 TPP",
+      "pphFinal": "PPh Final Jaspel",
+      "kelebihan": "Kelebihan Bayar",
+      "total": "Total",
+      "ppu": "PPU 1%",
+      "apbd": "APBD 4%"
+    },
+    "totalAsn": "Total ASN",
+    "totalBruto": "Total TPP Bruto",
+    "totalDiterima": "Total Diterima",
+    "totalPph": "Total PPh 21",
+    "totalKelebihan": "Total Kelebihan Bayar",
+    "totalBpjs": "Total BPJS",
+    "totalApbd": "Total APBD 4%",
+    "panelTitle": "Rekapitulasi per OPD",
+    "panelDescription": "{{count}} OPD terdaftar",
+    "records": "{{count}} ASN",
+    "exportBruto": "Export TPP Bruto",
+    "exportDisiplin": "Export Disiplin",
+    "refresh": "Muat Ulang",
+    "empty": "Belum ada data monitoring pada periode ini.",
+    "loadError": "Gagal memuat data monitoring."
+  },
+  "logAktivitas": {
+    "title": "Log Aktivitas Pengguna",
+    "description": "Jejak audit seluruh tindakan pengguna: login, import, hitung, penetapan, revoke, dan perubahan setting.",
+    "filters": {
+      "module": "Modul",
+      "action": "Aksi",
+      "userEmail": "Email User",
+      "dateFrom": "Dari Tanggal",
+      "dateTo": "Sampai Tanggal"
+    },
+    "columns": {
+      "waktu": "Waktu",
+      "user": "User",
+      "role": "Role",
+      "aksi": "Aksi",
+      "modul": "Modul",
+      "target": "Target",
+      "ip": "IP"
+    },
+    "panelTitle": "Audit Trail",
+    "panelDescription": "{{total}} aktivitas",
+    "refresh": "Muat Ulang",
+    "empty": "Belum ada log aktivitas pada filter ini.",
+    "loadError": "Gagal memuat log aktivitas."
+  },
+  "exportData": {
+    "title": "Export Data",
+    "description": "Unduh data TPP, pajak, BPJS, dan disiplin kinerja dalam format Excel/PDF siap cetak F4.",
+    "periode": "Periode",
+    "unitId": "Kode OPD",
+    "unitPlaceholder": "Kosong = semua",
+    "panelTitle": "Pusat Unduhan",
+    "panelDescription": "Semua unduhan mengikuti periode & OPD yang dipilih.",
+    "tppBrutoTitle": "Rekap TPP Bruto",
+    "tppBrutoDescription": "4 kriteria + jasa pelayanan + PPh 21 + BPJS + TPP diterima per pegawai.",
+    "disiplinXlsxTitle": "Disiplin Kinerja (Excel)",
+    "disiplinXlsxDescription": "TL1–TMK, kehadiran %, potongan DK %, dan hukdis per pegawai.",
+    "disiplinPdfTitle": "Disiplin Kinerja (PDF F4)",
+    "disiplinPdfDescription": "Versi cetak F4 portrait siap tanda tangan.",
+    "c1Title": "Lampiran C.1 — PPh Final",
+    "c1Description": "Master Khusus PPh 21 Final (Plt/Plh/Pj, Tubel, Penugasan) per OPD.",
+    "note": "Lampiran B.1–B.6, Bukti Penetapan, dan Export Bank per pengajuan dapat diunduh dari halaman detail pengajuan.",
+    "noteLink": "Buka Pengajuan TPP",
+    "downloaded": "Berkas berhasil diunduh."
+  },
   "pencairan": {
     "title": "Penetapan Pencairan TPP",
     "description": "Tetapkan nominal TPP yang dicairkan per OPD: pilih riwayat pengajuan, centang pegawai (semua/sebagian), lalu setujui pernyataan Admin OPD.",
