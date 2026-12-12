@@ -76,6 +76,7 @@ Template siap-isi untuk master data tersedia di [`templates/`](templates):
 | `master_tpp_tariffs_template.xlsx` | `master_tpp_tariffs`, `Petunjuk`, `Referensi` | 13 kolom tarif Basic & Besaran TPP + 5 baris contoh + dropdown validasi |
 | `master_ptkp_annual_template.xlsx` | `master_ptkp_annual`, `Petunjuk` | 5 kolom PTKP tahunan + 4 baris contoh (kategori TER diturunkan otomatis) |
 | `master_special_final_tpp_template.xlsx` | `master_special_final_tpp`, `Petunjuk` | 17 kolom PPh Final (Plt/Tubel/Penugasan) |
+| `master_tpp_besaran_template.xlsx` | `master_tpp_besaran`, `Petunjuk` | 13 kolom besaran TPP per OPD/unit/jabatan (4 reguler + 4 tambahan), siap isi nominal SK 491/2025 |
 | `master_salaries_template.xlsx` | `master_salaries`, `Petunjuk` | Gaji ASN (gaji pokok, tunjangan, bruto, PPh 21, BPJS) |
 | `master_performance_template.xlsx` | `master_performance_scores`, `Petunjuk` | Nilai kinerja 1–5 |
 | `master_leaves_template.xlsx` | `master_leaves`, `Petunjuk` | Cuti (CT/CS/CAP/CB/CM/CLTN) |
@@ -121,6 +122,8 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | GET/PATCH | `/api/v1/settings/users/{user_id}` | Super Admin & Admin Utama |
 | GET | `/api/v1/audit/activity-logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | GET | `/api/v1/masters/tpp-besaran` | Authenticated |
+| GET | `/api/v1/masters/tpp-besaran/template` | Authenticated (unduh template import `.xlsx`) |
+| POST | `/api/v1/masters/tpp-besaran/import` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`) |
 | GET | `/api/v1/masters/tpp-besaran/summary` | Authenticated |
 | POST | `/api/v1/masters/tpp-besaran` | Super Admin, Admin Utama, Admin Kota (`masters.tpp_besaran.write`) |
 | PUT | `/api/v1/masters/tpp-besaran/{besaran_id}` | Super Admin, Admin Utama, Admin Kota |
