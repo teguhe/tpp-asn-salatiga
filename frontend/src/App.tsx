@@ -8,6 +8,9 @@ import { AppShell } from '@/layout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { FoundationPage } from '@/pages/FoundationPage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
+import { MasterBulananPage } from '@/pages/MasterBulananPage';
+import { MasterPphFinalPage } from '@/pages/MasterPphFinalPage';
+import { MasterPtkpPage } from '@/pages/MasterPtkpPage';
 import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
 import { PengajuanListPage } from '@/pages/PengajuanListPage';
 import { PencairanPage } from '@/pages/PencairanPage';
@@ -40,6 +43,10 @@ export default function App() {
                   <Route path="dashboard" element={<DashboardPage />} />
                   <Route path="status" element={<FoundationPage />} />
                   <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
+                  <Route path="master/bulanan" element={<MasterBulananPage />} />
+                  <Route path="master/ptkp" element={<MasterPtkpPage />} />
+                  <Route path="master/khusus-pph-final" element={<MasterPphFinalPage />} />
+                  <Route path="proses/generate" element={<PengajuanListPage />} />
                   <Route path="proses/pengajuan" element={<PengajuanListPage />} />
                   <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
                   <Route path="proses/pencairan" element={<PencairanPage />} />

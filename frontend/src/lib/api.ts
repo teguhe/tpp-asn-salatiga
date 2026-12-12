@@ -139,3 +139,63 @@ export const api = {
     apiRequest<T>(path, { method: 'PATCH', body: JSON.stringify(body) }),
   delete: <T>(path: string): Promise<T> => apiRequest<T>(path, { method: 'DELETE' }),
 };
+
+/** Unggah berkas multipart (mis. import `.xlsx`) ke REST API. */
+export async function uploadFile<TResponse>(
+  path: string,
+  file: File,
+  fieldName = 'file',
+): Promise<TResponse> {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const body = new FormData();
+  body.append(fieldName, file);
+
+  const headers = new Headers();
+  headers.set('Accept', 'application/json');
+
+  const token = getAccessToken();
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  let response: Response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+      method: 'POST',
+      body,
+      headers,
+    });
+  } catch (error) {
+    throw new ApiError(
+      'Tidak dapat menghubungi server. Periksa koneksi jaringan Anda.',
+      0,
+      'network_error',
+      error,
+    );
+  }
+
+  const rawText = await response.text();
+  let payload: unknown = null;
+
+  if (rawText) {
+    try {
+      payload = JSON.parse(rawText);
+    } catch {
+      payload = null;
+    }
+  }
+
+  if (!response.ok) {
+    const errorPayload = (payload ?? {}) as ApiErrorPayload;
+    const message =
+      typeof errorPayload.detail === 'string'
+        ? errorPayload.detail
+        : `Impor gagal (HTTP ${response.status}).`;
+
+    throw new ApiError(message, response.status, errorPayload.code ?? 'http_error', errorPayload.details);
+  }
+
+  return payload as TResponse;
+}

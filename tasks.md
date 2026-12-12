@@ -149,9 +149,9 @@
 ## Phase 5: Implementasi Halaman Frontend (Sesuai `design.md`)
 - [ ] **5.1** Halaman **Login Google** & layar **Maintenance Mode** + layar **Menunggu Aktivasi Akun**.
 - [x] **5.2** Halaman **Dashboard** dengan **Executive Context Header Strip** (sapaan personal + deskripsi aplikasi), 4 KPI Sistem (Jumlah User, Jumlah Periode, Periode Awal, Periode Akhir), statistik TPP/Pajak/BPJS, dan progres pengajuan & pencairan OPD.
-- [ ] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
-- [ ] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
-- [ ] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
+- [x] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
+- [x] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
+- [x] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
 - [x] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
 - [ ] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
 - [ ] **5.8** Halaman **Setting**:
@@ -167,6 +167,9 @@
 - ✅ **5.6 Pengajuan TPP** — `/proses/pengajuan` (filter periode/OPD/status, Generate Data modal, daftar master dengan badge Draft/Terkunci, aksi Detail & Lock/Unlock) dan `/proses/pengajuan/:id` (grid inline edit TL1–TMK, hari kerja/hadir, kehadiran %, jasa pelayanan, zakat; **Simpan Input** bulk; **Proses Hitung** + **Hitung (Force)** untuk Super/Admin Utama; dropdown **Cetak PDF B.1–B.6**; **Export Bank .xlsx**; Lock/Unlock; ringkasan total & badge kelebihan bayar).
 - ✅ Form **Master Besaran TPP** (`/master/besaran-tpp`) — 3 tab jenis jabatan, inline edit 8 komponen, simpan massal, audit.
 - ✅ **5.10 Penetapan Pencairan** — `/proses/pencairan`: Tab **Penetapan** (Tahap 1 pilih riwayat pengajuan → Tahap 2 `SelectionDataGrid` Select All/Partial dengan baris APPROVED disabled + badge *Ditetapkan Cair* + sticky summary bar bruto/diterima → Modal Pernyataan Admin OPD wajib centang) dan Tab **Riwayat Penetapan** (badge *Tersedia di Outbound API*, cetak **Bukti Penetapan F4**, **Revoke** dengan alasan untuk Super Admin/Admin Utama). Endpoint bantu baru `GET /api/v1/pencairan/approved-nips`.
+- ✅ **5.3 Master Data Bulanan** — `/master/bulanan`: hub import 6 modul (gaji, kinerja, cuti, hukdis, NRB, flag khusus) dengan **unduh template** + upload + ringkasan hasil/error baris, serta kartu **Sync API Penerima TPP** (periode & OPD).
+- ✅ **5.4 PTKP Tahunan** — `/master/ptkp`: filter tahun, banner status lock, tabel (kategori TER A/B/C + badge ASN Baru), CRUD, import template, **Modal Pernyataan Hard-Lock Coretax**, dan **Tambah ASN Baru (Insert-Only)** pasca-lock.
+- ✅ **5.5 Master Khusus PPh 21 Final** — `/master/khusus-pph-final`: filter periode/OPD/kategori, tabel + total, modal CRUD 17 kolom, import template, **Hitung Otomatis**, dan **Cetak Lampiran C.1**.
 - Frontend **35 test lulus**, `tsc` 0 error, `vite build` sukses.
 
 ## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
