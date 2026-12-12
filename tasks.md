@@ -152,7 +152,7 @@
 - [ ] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
 - [ ] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
 - [ ] **5.5** Halaman **Master Khusus PPh 21 Final** (3 tab: Plt./Plh./Pj. 20%, Tubel Beasiswa, PNS Penugasan) + cetak F4 Lampiran C.1.
-- [ ] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
+- [x] **5.6** Halaman **Generate Data**, **Form Pengajuan TPP (Master)**, dan **Form Pengajuan TPP Detail** (ExtJS Compact Grid dengan frozen columns, inline edit TL1–TMK/Jaspel/Zakat, tombol Proses Data, dropdown Cetak PDF F4 B.1–B.6, dan Export Excel Bank).
 - [ ] **5.7** Halaman **Monitoring** (TPP, PPh 21, BPJS), **Form Export Data** (TPP Bruto `.xlsx`, Disiplin Kinerja `.xlsx` & `.pdf` F4 dengan filter global/OPD), dan **Log Aktivitas User**.
 - [ ] **5.8** Halaman **Setting**:
   - Tab `Periode Maksimal` & `Notifikasi Telegram` (hanya dirender & diakses `super_admin`).
@@ -163,8 +163,10 @@
 - [ ] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
 
 ### Progres Frontend (Phase 5)
-- ✅ **5.2 Dashboard** — halaman `/dashboard` terhubung ke `GET /api/v1/dashboard/summary`: Executive Context Strip (sapaan personal, role/OPD, pill periode, status PTKP lock, quick actions), 4 KPI sistem, 4 kartu statistik (TPP bruto/netto, PPh 21, BPJS), tabel progres OPD (search, pagination, footer total), skeleton & error state, i18n ID/EN. Frontend **18 test lulus**, `tsc` 0 error, `vite build` sukses.
+- ✅ **5.2 Dashboard** — halaman `/dashboard` terhubung ke `GET /api/v1/dashboard/summary`: Executive Context Strip (sapaan personal, role/OPD, pill periode, status PTKP lock, quick actions), 4 KPI sistem, 4 kartu statistik (TPP bruto/netto, PPh 21, BPJS), tabel progres OPD (search, pagination, footer total), skeleton & error state, i18n ID/EN.
+- ✅ **5.6 Pengajuan TPP** — `/proses/pengajuan` (filter periode/OPD/status, Generate Data modal, daftar master dengan badge Draft/Terkunci, aksi Detail & Lock/Unlock) dan `/proses/pengajuan/:id` (grid inline edit TL1–TMK, hari kerja/hadir, kehadiran %, jasa pelayanan, zakat; **Simpan Input** bulk; **Proses Hitung** + **Hitung (Force)** untuk Super/Admin Utama; dropdown **Cetak PDF B.1–B.6**; **Export Bank .xlsx**; Lock/Unlock; ringkasan total & badge kelebihan bayar).
 - ✅ Form **Master Besaran TPP** (`/master/besaran-tpp`) — 3 tab jenis jabatan, inline edit 8 komponen, simpan massal, audit.
+- Frontend **27 test lulus**, `tsc` 0 error, `vite build` sukses.
 
 ## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
 - [ ] **6.2** Tulis test integrasi keamanan RBAC, **Penetapan Pencairan** (Select All/Partial, blokir double-approve 1 NIP/periode, revoke & re-approve, isolasi Outbound REST API hanya baca `APPROVED`), Periode Maksimal, PTKP Hard-Lock, Super Admin exclusive routes, dan Outbound API Key expiry + logging.

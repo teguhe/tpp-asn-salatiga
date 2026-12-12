@@ -8,6 +8,8 @@ import { AppShell } from '@/layout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { FoundationPage } from '@/pages/FoundationPage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
+import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
+import { PengajuanListPage } from '@/pages/PengajuanListPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 
 const queryClient = new QueryClient({
@@ -37,6 +39,8 @@ export default function App() {
                   <Route path="dashboard" element={<DashboardPage />} />
                   <Route path="status" element={<FoundationPage />} />
                   <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
+                  <Route path="proses/pengajuan" element={<PengajuanListPage />} />
+                  <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
                   <Route path="*" element={<PlaceholderPage />} />
                 </Route>
               </Routes>
