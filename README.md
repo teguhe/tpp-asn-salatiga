@@ -95,6 +95,13 @@ git push origin dev
 ```
 
 - Repository lokal dikonfigurasi dengan `push.default = current`, sehingga `git push` dari branch `dev` otomatis menuju `origin/dev`.
+- **Auto-push:** hook `.githooks/post-commit` mengirim setiap commit pada branch `dev` ke `origin/dev` secara otomatis. Aktifkan sekali per clone dengan:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+- Menonaktifkan hook sementara untuk satu commit: `git -c core.hooksPath=/dev/null commit -m "..."`.
 
 ---
 

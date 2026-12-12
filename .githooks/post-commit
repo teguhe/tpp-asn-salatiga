@@ -1,0 +1,41 @@
+#!/bin/sh
+# ============================================================
+# post-commit — Auto-push ke origin/dev
+# ------------------------------------------------------------
+# Setiap commit pada branch `dev` otomatis dikirim ke GitHub
+# (origin/dev). Commit pada branch lain diabaikan.
+#
+# Aktifkan sekali per clone:
+#   git config core.hooksPath .githooks
+#
+# Nonaktifkan sementara:
+#   git -c core.hooksPath=/dev/null commit -m "..."
+# ============================================================
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+
+# Hanya berjalan pada branch dev.
+if [ "$branch" != "dev" ]; then
+  exit 0
+fi
+
+git_dir=$(git rev-parse --git-dir 2>/dev/null)
+
+# Lewati saat rebase/merge/bisect sedang berlangsung.
+if [ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ] || \
+   [ -f "$git_dir/MERGE_HEAD" ] || [ -f "$git_dir/BISECT_LOG" ]; then
+  exit 0
+fi
+
+# Jangan push jika tidak ada remote.
+if ! git remote get-url origin >/dev/null 2>&1; then
+  exit 0
+fi
+
+echo "[hook] Mengirim commit $(git rev-parse --short HEAD) ke origin/dev ..."
+if ! git push origin dev; then
+  echo "[hook] Push otomatis gagal — jalankan manual: git push origin dev" >&2
+fi
+
+# Selalu sukses agar commit tidak dianggap gagal.
+exit 0
