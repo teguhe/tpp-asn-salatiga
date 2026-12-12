@@ -809,7 +809,9 @@
       "reguler": "Regular",
       "tambahan": "Additional",
       "grandTotal": "Grand Total"
-    }
+    },
+    "importTitle": "TPP Amount Import",
+    "importDescription": "Download the template, fill in SK 491/2025 amounts per OPD/position, then upload. Rows with the same key are updated (upsert)."
   },
   "preview": {
     "title": "Grid Component Preview",

@@ -809,7 +809,9 @@
       "reguler": "Reguler",
       "tambahan": "Tambahan",
       "grandTotal": "Grand Total"
-    }
+    },
+    "importTitle": "Import Besaran TPP",
+    "importDescription": "Unduh template, isi nominal SK 491/2025 per OPD/jabatan, lalu unggah. Baris dengan kunci sama akan diperbarui (upsert)."
   },
   "preview": {
     "title": "Pratinjau Komponen Grid",

@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 from app.services.master_import import SPECS, build_template
+from app.services.xlsx_besaran import generate_besaran_template
 from app.services.xlsx_templates import (
     TEMPLATE_FILENAME,
     generate_master_tpp_tariffs_template,
@@ -47,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     target = generate_master_tpp_tariffs_template(output_dir)
     ptkp_target = generate_ptkp_template(output_dir)
     special_target = generate_special_final_template(output_dir)
+    besaran_target = generate_besaran_template(output_dir)
     master_targets = {module: build_template(module, output_dir) for module in sorted(SPECS)}
 
     print("=" * 64)
@@ -54,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  Tarif TPP      : {target}")
     print(f"  PTKP           : {ptkp_target}")
     print(f"  PPh Final (C.1): {special_target}")
+    print(f"  Besaran TPP    : {besaran_target}")
     for module, path in master_targets.items():
         print(f"  Master {module:<13}: {path}")
     print(f"  Contoh         : {TEMPLATE_FILENAME} (5 baris contoh)")

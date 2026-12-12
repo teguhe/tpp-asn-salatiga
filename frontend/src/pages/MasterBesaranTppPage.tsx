@@ -6,6 +6,7 @@ import { AlertCircle, Plus, RefreshCw, RotateCcw, Save, Trash2 } from 'lucide-re
 import { useTranslation } from 'react-i18next';
 
 import { BesaranTppFormModal } from '@/components/besaran/BesaranTppFormModal';
+import { ImportPanel } from '@/components/master/ImportPanel';
 import { MoneyInput } from '@/components/besaran/MoneyInput';
 import {
   CompactDataGrid,
@@ -476,6 +477,18 @@ export function MasterBesaranTppPage() {
           />
         )}
       </LedgerPanel>
+
+      <ImportPanel
+        label={t('besaran.importTitle')}
+        description={t('besaran.importDescription')}
+        templatePath="/masters/tpp-besaran/template"
+        importPath="/masters/tpp-besaran/import"
+        templateFilename="master_tpp_besaran_template.xlsx"
+        onImported={() => {
+          void queryClient.invalidateQueries({ queryKey: ['tpp-besaran'] });
+          void queryClient.invalidateQueries({ queryKey: ['tpp-besaran-summary'] });
+        }}
+      />
 
       {/* Modal tambah */}
       <BesaranTppFormModal
