@@ -1,8 +1,10 @@
 """Loader bracket TER (Tarif Efektif Rata-rata) bulanan PP 58/2023.
 
-PENTING: dataset resmi TER Kategori A/B/C belum tersedia pada `prd.md`.
-Loader ini menolak memuat dataset yang belum ditandai `verified: true`
-agar tidak terjadi kesalahan kalkulasi PPh 21 (lihat `agents.md` §1.2).
+Dataset resmi Kategori A/B/C tersedia pada `data/ter_pp58_2023.json`
+(125 bracket: A=44, B=40, C=41; tarif 0%–34%) dan ditandai
+`verified: true`. Loader tetap menolak memuat dataset yang belum
+diverifikasi agar tidak terjadi kesalahan kalkulasi PPh 21
+(lihat `agents.md` §1.2).
 """
 
 from __future__ import annotations

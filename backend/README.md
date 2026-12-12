@@ -106,11 +106,31 @@ Dokumentasi interaktif: `http://localhost:8000/api/docs`
 `MOCK_USER_EMAIL` (Super Admin aktif) **tanpa memverifikasi Firebase**.
 Login juga menerima token mock apa pun. **Jangan aktifkan di produksi.**
 
-## Catatan Penting — Dataset TER (PP 58/2023)
+## Dataset TER (PP 58/2023) — Terisi & Terverifikasi
 
-Tabel resmi **TER Kategori A/B/C tidak dilampirkan pada `prd.md`**. Demi
-integritas perhitungan PPh 21, `app/seeds/data/ter_pp58_2023.json` sengaja
-dikosongkan dan ditandai `"verified": false`. Seeder akan **melewati** seeding
-TER (dengan peringatan) sampai dataset resmi diisi dan ditandai `verified: true`.
+`app/seeds/data/ter_pp58_2023.json` berisi **125 bracket resmi** Kategori A/B/C
+dan sudah ditandai `"verified": true`:
 
-Untuk pengujian lokal sementara: `python -m app.seeds.seed --with-ter --allow-unverified-ter`.
+| Kategori | PTKP | Jumlah bracket | Rentang tarif |
+| :--- | :--- | :--- | :--- |
+| **A** | TK/0, TK/1, K/0 | 44 | 0% – 34% |
+| **B** | TK/2, TK/3, K/1, K/2 | 40 | 0% – 34% |
+| **C** | K/3 | 41 | 0% – 34% |
+
+Aturan lapisan: `bruto_min < penghasilan_bruto <= bruto_max` (lapisan pertama
+`0 <= bruto <= bruto_max`, lapisan terakhir `bruto > bruto_min` dengan
+`bruto_max = null`).
+
+Seeder memuat dataset ini otomatis dengan flag `--with-ter`:
+
+```bash
+python -m app.seeds.seed --with-ter
+```
+
+Loader tetap **menolak** memuat dataset yang ditandai `verified: false` agar
+tidak terjadi kesalahan kalkulasi PPh 21; integritas dataset dijaga oleh
+`tests/test_ter_dataset.py` (kontinuitas lapisan, jumlah bracket, dan
+monotonisitas tarif).
+
+> **Masih ditunggu:** nominal **Basic & Besaran TPP SK 491/2025**
+> (Lampiran I/II/III) — tabel `master_tpp_tariffs` sudah siap menerima data.

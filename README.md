@@ -8,7 +8,9 @@ Sistem mencakup kalkulasi potongan Produktivitas Kerja (PRK 70%), Disiplin Kerja
 >
 > **Verifikasi terkini:** `pytest` **59 lulus**, `ruff` 0 error, `vite build` sukses, `tsc --noEmit` 0 error.
 >
-> ⚠️ **Data yang masih ditunggu:** dataset resmi **TER PP 58/2023 (Kategori A/B/C)** dan **nominal Basic & Besaran TPP SK 491/2025** belum tercantum di `prd.md` sehingga belum di-seed (lihat [`backend/README.md`](backend/README.md)).
+> ✅ **Data regulasi terintegrasi:** dataset resmi **TER PPh 21 PP 58/2023 Kategori A/B/C** sudah di-seed (125 bracket, tarif 0%–34%) di [`backend/app/seeds/data/ter_pp58_2023.json`](backend/app/seeds/data/ter_pp58_2023.json).
+>
+> ⏳ **Masih ditunggu:** nominal **Basic & Besaran TPP SK 491/2025** (Lampiran I/II/III) — tabel `master_tpp_tariffs` siap menerima data (lihat [`backend/README.md`](backend/README.md)).
 
 ---
 

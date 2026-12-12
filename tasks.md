@@ -58,9 +58,9 @@
 - `uq_active_pencairan_periode_nip` — partial unique index `(periode, nip) WHERE is_active_approved = TRUE` (anti-pencairan ganda per NIP per periode).
 - Seeder default: 8 `system_settings`, 14 `calculation_parameters` (12 bulan + periode 13 & 14), 5 bracket Pasal 17 UU HPP.
 
-**⚠️ Blocker data (perlu keputusan pengguna):**
-1. **Dataset TER PP 58/2023 Kategori A/B/C tidak tersedia di `prd.md`.** Seeder menolak memuat dataset yang tidak terverifikasi (`metadata.verified = false`) agar PPh 21 tidak salah hitung. Isi `app/seeds/data/ter_pp58_2023.json` dengan bracket resmi lalu set `verified: true`.
-2. **Nominal Basic & Besaran TPP SK 491/2025** (Lampiran I/II/III) juga tidak tercantum di `prd.md`; `master_tpp_tariffs` sudah siap, menunggu data nominal resmi.
+**⚠️ Status data regulasi:**
+1. ✅ **Dataset TER PP 58/2023 Kategori A/B/C — SELESAI.** Diterima dari pengguna (`ter_pp58_2023-v2.json`) dan diintegrasikan ke `app/seeds/data/ter_pp58_2023.json` dengan `verified: true` — **125 bracket** (A=44, B=40, C=41; tarif 0%–34%). Integritas dijaga `tests/test_ter_dataset.py` (kontinuitas lapisan, jumlah bracket, monotonisitas tarif). Seeder memuatnya via `--with-ter`.
+2. ⏳ **Nominal Basic & Besaran TPP SK 491/2025** (Lampiran I/II/III) masih ditunggu; tabel `master_tpp_tariffs` siap menerima data.
 
 **Catatan untuk Phase 3:** `app/main.py::lifespan` menjadi tempat inisialisasi/penutupan engine; dependency `get_db` sudah tersedia untuk RBAC & Auth Firebase.
 
