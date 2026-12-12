@@ -147,7 +147,7 @@
 - [ ] **4.9** Implementasi Modul **Penetapan Pencairan TPP** (`/pencairan/history-options`, `/pencairan/approve` dengan validasi anti-ganda + snapshot immutable + auto-lock, `/pencairan/approvals`, `/pencairan/{id}/revoke` + Telegram alert) dan **Outbound REST API** (`/api/v1/external/pencairan/summary` & `/api/v1/external/pencairan/items`, strictly reading `is_active_approved = TRUE`).
 
 ## Phase 5: Implementasi Halaman Frontend (Sesuai `design.md`)
-- [ ] **5.1** Halaman **Login Google** & layar **Maintenance Mode** + layar **Menunggu Aktivasi Akun**.
+- [x] **5.1** Halaman **Login Google** & layar **Maintenance Mode** + layar **Menunggu Aktivasi Akun**.
 - [x] **5.2** Halaman **Dashboard** dengan **Executive Context Header Strip** (sapaan personal + deskripsi aplikasi), 4 KPI Sistem (Jumlah User, Jumlah Periode, Periode Awal, Periode Akhir), statistik TPP/Pajak/BPJS, dan progres pengajuan & pencairan OPD.
 - [x] **5.3** Seluruh halaman **Master Data Bulanan** (otomatis pilih periode berjalan, tombol Sync API Penerima TPP, Unduh Template `.xlsx`, dan Import Modal dengan preview error).
 - [x] **5.4** Halaman **PTKP Tahunan** dengan status lock banner, **Modal Pernyataan Kesiapan Coretax** untuk Hard-Lock, dan modal **Tambah ASN Baru (Insert-Only)**.
@@ -159,7 +159,7 @@
   - Tab `Parameter Perhitungan`, `Setting Umum`, `Master Pengguna` (checklist custom menu Admin Kota + toggle aktif).
   - Tab `Manajemen API Key Outbound` (by email + expired + scopes `tpp:read`/`pencairan:read` + modal reveal key sekali + tabel Log Akses API).
   - Tab `Backup Terenkripsi, Restore & Maintenance Mode` (Super Admin & Admin Utama, dengan Destructive Modal).
-- [ ] **5.9** Lengkapi seluruh kunci bahasa di `locales/id.json` dan `locales/en.json`.
+- [x] **5.9** Lengkapi seluruh kunci bahasa di `locales/id.json` dan `locales/en.json`.
 - [x] **5.10** Bangun halaman **Penetapan Pencairan TPP (Admin OPD)** sesuai `design.md`: dropdown **Pilih Riwayat Pengajuan**, `SelectionDataGrid` (Select All / Partial checkbox, badge hijau `Ditetapkan Cair` & disable untuk NIP sudah approved), sticky live summary bar, **Modal Pernyataan Persetujuan Admin OPD**, tab Riwayat Penetapan (badge `Tersedia di Outbound API` + cetak bukti F4), serta aksi **Batalkan (`Revoke`)** dengan Destructive Modal merah bagi Super Admin/Admin Utama.
 
 ### Progres Frontend (Phase 5)
@@ -172,7 +172,9 @@
 - ✅ **5.5 Master Khusus PPh 21 Final** — `/master/khusus-pph-final`: filter periode/OPD/kategori, tabel + total, modal CRUD 17 kolom, import template, **Hitung Otomatis**, dan **Cetak Lampiran C.1**.
 - ✅ **5.7 Monitoring, Export & Log Aktivitas** — `/monitoring` (tab TPP/PPh 21/BPJS, filter periode/OPD, kartu total, export TPP Bruto & Disiplin), `/monitoring/log-aktivitas` (filter modul/aksi/email/rentang tanggal, pagination server-side, badge aksi), dan `/export` (kartu unduhan TPP Bruto `.xlsx`, Disiplin `.xlsx`/`.pdf` F4, Lampiran C.1).
 - ✅ **5.8 Setting** — `/setting` dengan tab sesuai role: **Umum** (Periode Maksimal khusus Super Admin + Maintenance Mode), **Telegram** (khusus Super Admin: enabled/chat_id/token + kirim uji), **Parameter Perhitungan** (bobot TL/PSW/TMK, hukdis, cuti sakit, NRB, plafon BPJS, THR, toggle kebijakan), **Master Pengguna** (role/OPD/permission kustom/status aktif), **API Key Outbound** (buat + modal reveal key sekali + cabut + tabel log akses), dan **Backup & Restore** (backup AES-256-GCM + riwayat + modal Restore destruktif ketik `RESTORE`).
-- Frontend **35 test lulus**, `tsc` 0 error, `vite build` sukses.
+- ✅ **5.1 Auth & Guard** — `/login` (Google Sign-In Firebase live + tombol mock mode, panel brand, error handling), `/pending` (Menunggu Aktivasi Akun + Periksa Kembali + Keluar), `/maintenance` (Maintenance Mode + bypass Super Admin), serta `RequireAuth` guard (inisialisasi sesi, redirect login, cek `is_active`, maintenance non-Super Admin). `AuthProvider` mendukung token JWT + `/auth/me` dan Firebase popup dinamis.
+- ✅ **5.9 i18n** — paritas kunci `id.json` dan `en.json` **694/694** tanpa selisih, mencakup seluruh halaman Phase 5.
+- Frontend **37 test lulus**, `tsc` 0 error, `vite build` sukses.
 
 ## Phase 6: Pengujian, Verifikasi Regulasi, & Persiapan Deployment AlmaLinux- [ ] **6.1** Tulis & jalankan unit test Pytest untuk seluruh skenario Calculation Engine (reguler, potongan maksimal 70%/30%, BLUD Jaspel, rekonsiliasi Desember, kelebihan bayar, THR/13 PPPK `n/12`, dan Plt 20% PPh Final).
 - [ ] **6.2** Tulis test integrasi keamanan RBAC, **Penetapan Pencairan** (Select All/Partial, blokir double-approve 1 NIP/periode, revoke & re-approve, isolasi Outbound REST API hanya baca `APPROVED`), Periode Maksimal, PTKP Hard-Lock, Super Admin exclusive routes, dan Outbound API Key expiry + logging.

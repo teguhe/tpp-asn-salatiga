@@ -508,6 +508,42 @@
       "restored": "Database restore executed successfully."
     }
   },
+  "auth": {
+    "initializing": "Preparing session…",
+    "heroTitle": "Transparent, precise, and accountable TPP ASN governance.",
+    "heroSubtitle": "One application for submissions, income tax & health insurance calculations, disbursement approvals, and TPP reporting for the Salatiga City Government.",
+    "credit": "Designed & developed by {{name}}",
+    "loginTitle": "Sign in to e-TPP ASN",
+    "loginSubtitle": "Use your Salatiga City Government Google account",
+    "googleButton": "Sign in with Google",
+    "signingIn": "Verifying account…",
+    "or": "or",
+    "mockButton": "Sign in as Super Admin (Mock Mode)",
+    "mockHint": "Mock mode is for local development only. Set VITE_ENABLE_MOCK_AUTH=false for real Google sign-in.",
+    "secureNote": "Sessions are secured with Firebase Authentication & JWT.",
+    "signOut": "Sign Out",
+    "errors": {
+      "firebaseMissing": "Firebase configuration (VITE_FIREBASE_*) is not set in the environment.",
+      "loginFailed": "Sign-in failed. Please try again.",
+      "network": "Cannot reach the server. Check your connection."
+    },
+    "pending": {
+      "title": "Awaiting Account Activation",
+      "message": "Your Google account was verified successfully but has not been activated by an Administrator yet. Please contact the Super Admin or Main Admin for approval.",
+      "emailLabel": "Account email",
+      "check": "Check Again",
+      "checking": "Checking account status…",
+      "hint": "This page redirects automatically once your account is activated.",
+      "openPage": "View Activation Status"
+    },
+    "maintenance": {
+      "title": "Application Under Maintenance",
+      "message": "The e-TPP ASN system is undergoing scheduled maintenance. All write operations are temporarily rejected to preserve data integrity.",
+      "retry": "Retry",
+      "superNote": "You are Super Admin — access remains open for maintenance purposes.",
+      "openDashboard": "Open Dashboard"
+    }
+  },
   "pencairan": {
     "title": "TPP Disbursement Approval",
     "description": "Approve the TPP amounts to disburse per OPD: pick a submission history, select employees (all/partial), then confirm the OPD Admin statement.",

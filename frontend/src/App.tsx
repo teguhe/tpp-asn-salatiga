@@ -4,16 +4,20 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { ToastProvider } from '@/context/ToastContext';
+import { RequireAuth } from '@/components/auth/RequireAuth';
 import { AppShell } from '@/layout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ExportPage } from '@/pages/ExportPage';
 import { FoundationPage } from '@/pages/FoundationPage';
 import { LogAktivitasPage } from '@/pages/LogAktivitasPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { MaintenancePage } from '@/pages/MaintenancePage';
 import { MasterBesaranTppPage } from '@/pages/MasterBesaranTppPage';
 import { MasterBulananPage } from '@/pages/MasterBulananPage';
 import { MasterPphFinalPage } from '@/pages/MasterPphFinalPage';
 import { MasterPtkpPage } from '@/pages/MasterPtkpPage';
 import { MonitoringPage } from '@/pages/MonitoringPage';
+import { PendingActivationPage } from '@/pages/PendingActivationPage';
 import { PengajuanDetailPage } from '@/pages/PengajuanDetailPage';
 import { PengajuanListPage } from '@/pages/PengajuanListPage';
 import { PencairanPage } from '@/pages/PencairanPage';
@@ -42,23 +46,28 @@ export default function App() {
           <ToastProvider>
             <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
               <Routes>
-                <Route path="/" element={<AppShell />}>
-                  <Route index element={<Navigate to="/dashboard" replace />} />
-                  <Route path="dashboard" element={<DashboardPage />} />
-                  <Route path="status" element={<FoundationPage />} />
-                  <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
-                  <Route path="master/bulanan" element={<MasterBulananPage />} />
-                  <Route path="master/ptkp" element={<MasterPtkpPage />} />
-                  <Route path="master/khusus-pph-final" element={<MasterPphFinalPage />} />
-                  <Route path="proses/generate" element={<PengajuanListPage />} />
-                  <Route path="proses/pengajuan" element={<PengajuanListPage />} />
-                  <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
-                  <Route path="proses/pencairan" element={<PencairanPage />} />
-                  <Route path="monitoring" element={<MonitoringPage />} />
-                  <Route path="monitoring/log-aktivitas" element={<LogAktivitasPage />} />
-                  <Route path="export" element={<ExportPage />} />
-                  <Route path="setting" element={<SettingPage />} />
-                  <Route path="*" element={<PlaceholderPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/pending" element={<PendingActivationPage />} />
+                <Route path="/maintenance" element={<MaintenancePage />} />
+                <Route element={<RequireAuth />}>
+                  <Route path="/" element={<AppShell />}>
+                    <Route index element={<Navigate to="/dashboard" replace />} />
+                    <Route path="dashboard" element={<DashboardPage />} />
+                    <Route path="status" element={<FoundationPage />} />
+                    <Route path="master/besaran-tpp" element={<MasterBesaranTppPage />} />
+                    <Route path="master/bulanan" element={<MasterBulananPage />} />
+                    <Route path="master/ptkp" element={<MasterPtkpPage />} />
+                    <Route path="master/khusus-pph-final" element={<MasterPphFinalPage />} />
+                    <Route path="proses/generate" element={<PengajuanListPage />} />
+                    <Route path="proses/pengajuan" element={<PengajuanListPage />} />
+                    <Route path="proses/pengajuan/:masterId" element={<PengajuanDetailPage />} />
+                    <Route path="proses/pencairan" element={<PencairanPage />} />
+                    <Route path="monitoring" element={<MonitoringPage />} />
+                    <Route path="monitoring/log-aktivitas" element={<LogAktivitasPage />} />
+                    <Route path="export" element={<ExportPage />} />
+                    <Route path="setting" element={<SettingPage />} />
+                    <Route path="*" element={<PlaceholderPage />} />
+                  </Route>
                 </Route>
               </Routes>
             </BrowserRouter>

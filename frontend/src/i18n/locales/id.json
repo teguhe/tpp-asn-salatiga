@@ -508,6 +508,42 @@
       "restored": "Restore database berhasil dijalankan."
     }
   },
+  "auth": {
+    "initializing": "Menyiapkan sesi…",
+    "heroTitle": "Tata kelola TPP ASN yang transparan, presisi, dan akuntabel.",
+    "heroSubtitle": "Satu aplikasi untuk pengajuan, perhitungan PPh 21 & BPJS, penetapan pencairan, dan pelaporan TPP ASN Pemerintah Kota Salatiga.",
+    "credit": "Dirancang & dikembangkan oleh {{name}}",
+    "loginTitle": "Masuk ke e-TPP ASN",
+    "loginSubtitle": "Gunakan akun Google Pemerintah Kota Salatiga",
+    "googleButton": "Masuk dengan Google",
+    "signingIn": "Memverifikasi akun…",
+    "or": "atau",
+    "mockButton": "Masuk sebagai Super Admin (Mode Mock)",
+    "mockHint": "Mode mock hanya untuk pengembangan lokal. Aktifkan VITE_ENABLE_MOCK_AUTH=false untuk login Google sungguhan.",
+    "secureNote": "Sesi diamankan dengan Firebase Authentication & JWT.",
+    "signOut": "Keluar",
+    "errors": {
+      "firebaseMissing": "Konfigurasi Firebase (VITE_FIREBASE_*) belum diisi pada environment.",
+      "loginFailed": "Login gagal. Silakan coba lagi.",
+      "network": "Tidak dapat menghubungi server. Periksa koneksi Anda."
+    },
+    "pending": {
+      "title": "Menunggu Aktivasi Akun",
+      "message": "Akun Google Anda berhasil terverifikasi, tetapi belum diaktifkan oleh Administrator. Silakan hubungi Super Admin atau Admin Utama untuk persetujuan.",
+      "emailLabel": "Email akun",
+      "check": "Periksa Kembali",
+      "checking": "Memeriksa status akun…",
+      "hint": "Halaman ini otomatis dialihkan setelah akun Anda diaktifkan.",
+      "openPage": "Lihat Status Aktivasi"
+    },
+    "maintenance": {
+      "title": "Aplikasi Sedang Maintenance",
+      "message": "Sistem e-TPP ASN sedang dalam pemeliharaan terjadwal. Seluruh operasi tulis ditolak sementara untuk menjaga integritas data.",
+      "retry": "Coba Lagi",
+      "superNote": "Anda Super Admin — akses tetap dibuka untuk keperluan pemeliharaan.",
+      "openDashboard": "Buka Dashboard"
+    }
+  },
   "pencairan": {
     "title": "Penetapan Pencairan TPP",
     "description": "Tetapkan nominal TPP yang dicairkan per OPD: pilih riwayat pengajuan, centang pegawai (semua/sebagian), lalu setujui pernyataan Admin OPD.",

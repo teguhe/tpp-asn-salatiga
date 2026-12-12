@@ -1,9 +1,9 @@
 /** Unduh berkas dari REST API (PDF/Excel) dengan header Authorization. */
 
 import { ApiError } from '@/lib/api';
+import { getStoredToken } from '@/lib/auth';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
-const TOKEN_STORAGE_KEY = 'access_token';
 
 /** Ambil nama file dari header `Content-Disposition`. */
 export function filenameFromDisposition(header: string | null, fallback: string): string {
@@ -18,13 +18,7 @@ export function filenameFromDisposition(header: string | null, fallback: string)
 
 /** Unduh berkas biner (PDF/XLSX) lalu picu penyimpanan browser. */
 export async function downloadFile(path: string, fallbackFilename: string): Promise<void> {
-  const token = (() => {
-    try {
-      return window.localStorage.getItem(TOKEN_STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  })();
+  const token = getStoredToken();
 
   const headers: Record<string, string> = {};
 
