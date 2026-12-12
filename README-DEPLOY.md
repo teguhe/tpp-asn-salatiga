@@ -7,6 +7,13 @@ frontend Nginx).
 > Arsitektur: `Internet → Reverse Proxy/TLS (host) → frontend (Nginx :80) →
 > /api proxy → backend (Uvicorn :8000) → PostgreSQL eksternal`.
 
+> **Terverifikasi:** build multi-stage & `docker compose up` diuji pada Docker
+> Desktop 29.9.3 (Windows 11): **backend + frontend healthy**, Nginx `/healthz`
+> dan proxy `/api/v1/health` 200, backend membaca PostgreSQL eksternal via
+> `host.docker.internal`, serta **WeasyPrint** menghasilkan PDF F4
+> **330,0 × 215,0 mm**. Pin dependensi produksi sudah disesuaikan
+> (`python-dotenv 1.2.2`, `httpx 0.28.1`) agar resolusi pip tidak konflik.
+
 ---
 
 ## 1. Prasyarat

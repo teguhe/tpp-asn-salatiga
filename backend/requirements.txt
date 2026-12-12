@@ -11,7 +11,7 @@ python-multipart==0.0.20
 # --- Validasi & konfigurasi ---
 pydantic==2.14.4
 pydantic-settings==2.16.4
-python-dotenv==1.0.1
+python-dotenv==1.2.2
 email-validator==2.2.0
 
 # --- Database (Phase 2) ---
@@ -25,7 +25,7 @@ PyJWT==2.15.1
 cryptography==51.0.1
 
 # --- HTTP client (Telegram Bot, API Penerima TPP) ---
-httpx==0.29.0
+httpx==0.28.1
 
 # --- Excel & PDF (Phase 4) ---
 openpyxl==3.1.5
