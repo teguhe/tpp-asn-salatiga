@@ -9,6 +9,7 @@ from app.api.v1 import (
     audit,
     auth,
     backup,
+    exports,
     external,
     health,
     masters,
@@ -29,6 +30,7 @@ api_router.include_router(recipients.router)
 api_router.include_router(ptkp.router)
 api_router.include_router(pengajuan.router)
 api_router.include_router(pencairan.router)
+api_router.include_router(exports.router)
 api_router.include_router(external.router)
 api_router.include_router(users.router)
 api_router.include_router(audit.router)

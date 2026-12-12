@@ -40,9 +40,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR ${APP_HOME}
 
 # postgresql-client: pg_dump/pg_restore untuk backup terenkripsi (Phase 3)
+# pustaka pango/cairo/harfbuzz: dependency WeasyPrint (PDF F4 Phase 4.7)
 # curl & tzdata: healthcheck dan zona waktu Asia/Jakarta
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends postgresql-client curl tzdata \
+    && apt-get install -y --no-install-recommends \
+        postgresql-client \
+        curl \
+        tzdata \
+        libpango-1.0-0 \
+        libpangoft2-1.0-0 \
+        libharfbuzz0b \
+        libcairo2 \
+        libgdk-pixbuf-2.0-0 \
+        fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 1000 --shell /bin/bash tpp
 

@@ -27,5 +27,7 @@ cryptography==51.0.1
 # --- HTTP client (Telegram Bot, API Penerima TPP) ---
 httpx==0.29.0
 
-# --- Excel (Phase 4) ---
+# --- Excel & PDF (Phase 4) ---
 openpyxl==3.1.5
+# WeasyPrint membutuhkan pustaka sistem pango/cairo (lihat docker/Dockerfile.backend).
+weasyprint>=62.3,<70

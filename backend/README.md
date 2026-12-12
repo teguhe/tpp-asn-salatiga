@@ -142,6 +142,12 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | POST | `/api/v1/pencairan/{approval_id}/revoke` | **Super Admin & Admin Utama** (`pencairan.write`) |
 | GET | `/api/v1/external/pencairan/summary` | **`X-API-Key`** scope `pencairan:read` |
 | GET | `/api/v1/external/pencairan/items` | **`X-API-Key`** scope `pencairan:read` |
+| GET | `/api/v1/pengajuan/{master_id}/export/pdf` | Authenticated (`lampiran=B1..B6`, `format=pdf\|html`) |
+| GET | `/api/v1/pengajuan/{master_id}/export/bank-xlsx` | Authenticated (pemindahbukuan bank) |
+| GET | `/api/v1/pencairan/{approval_id}/bukti` | Authenticated (Bukti Penetapan F4) |
+| GET | `/api/v1/exports/bruto-xlsx` | Authenticated (TPP bruto per periode/OPD) |
+| GET | `/api/v1/exports/disiplin` | Authenticated (`format=xlsx\|pdf`) |
+| GET | `/api/v1/exports/special-final` | Authenticated (Lampiran C.1) |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |
@@ -190,6 +196,13 @@ draft `pengajuan_detail`). Setiap panggilan dicatat ke `api_access_logs`.
 | :--- | :--- |
 | `GET /summary?periode=&unit_id=` | Rekap bruto/PPh 21/BPJS/diterima per OPD & jenis ASN |
 | `GET /items?periode=&unit_id=&nip=` | Rincian ASN + `rincian_kriteria` + nomor penetapan + `approved_by_email` |
+
+## Cetak & Export (Phase 4.7)
+
+- `report_renderer.py` — HTML print-ready F4 (`@page` 330×215mm landscape / 215×330mm portrait) + render PDF via **WeasyPrint**.
+- `excel_export.py` — workbook `.xlsx` (pemindahbukuan bank, TPP bruto, disiplin kinerja) dengan format angka `#,##0.00`.
+- Lampiran: **B.1–B.6** (per pengajuan OPD), **C.1** (Master Khusus PPh Final), **Bukti Penetapan Pencairan**, **Export Disiplin**.
+- WeasyPrint memerlukan pustaka sistem (`libpango`, `libcairo`, `libharfbuzz`, `libgdk-pixbuf`) — sudah dipasang pada `docker/Dockerfile.backend`. Untuk pratinjau tanpa PDF gunakan `?format=html`.
 
 ## Keamanan
 
