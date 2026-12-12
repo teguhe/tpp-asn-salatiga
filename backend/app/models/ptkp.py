@@ -109,3 +109,8 @@ class MasterSpecialFinalTpp(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+    @property
+    def tpp_kriteria(self) -> Decimal:
+        """Jumlah 4 kriteria TPP (reguler)."""
+        return self.tpp_bk + self.tpp_pk + self.tpp_kk + self.tpp_kp

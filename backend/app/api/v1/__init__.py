@@ -1,4 +1,4 @@
-"""Router agregat untuk versi API v1."""
+﻿"""Router agregat untuk versi API v1."""
 
 from __future__ import annotations
 
@@ -13,12 +13,14 @@ from app.api.v1 import (
     exports,
     external,
     health,
+    master_import,
     masters,
     pencairan,
     pengajuan,
     ptkp,
     recipients,
     settings,
+    special_final,
     users,
 )
 
@@ -30,6 +32,8 @@ api_router.include_router(settings.router)
 api_router.include_router(masters.router)
 api_router.include_router(recipients.router)
 api_router.include_router(ptkp.router)
+api_router.include_router(special_final.router)
+api_router.include_router(master_import.router)
 api_router.include_router(pengajuan.router)
 api_router.include_router(pencairan.router)
 api_router.include_router(exports.router)

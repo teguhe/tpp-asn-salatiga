@@ -5,13 +5,14 @@ dropdown validasi, dan panduan) sekaligus menyediakan parser yang
 memvalidasi baris sebelum diimpor ke database.
 
 Catatan presisi finansial: seluruh nominal dibaca sebagai `Decimal`,
-tidak pernah `float` (lihat `agents.md` Ãƒâ€šÃ‚Â§1.2).
+tidak pernah `float` (lihat `agents.md` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â§1.2).
 """
 
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from pathlib import Path
@@ -59,7 +60,7 @@ class ColumnSpec:
 
     name: str
     label: str
-    kind: Literal["int", "decimal", "text", "choice"]
+    kind: Literal["int", "decimal", "text", "choice", "date"]
     required: bool
     width: int
     note: str
@@ -142,7 +143,7 @@ COLUMNS: tuple[ColumnSpec, ...] = (
         kind="int",
         required=True,
         width=14,
-        note="Kelas jabatan (angka bulat 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“99), sesuai SK 491/2025.",
+        note="Kelas jabatan (angka bulat 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ99), sesuai SK 491/2025.",
         example=15,
         number_format="0",
         min_value="1",
@@ -223,7 +224,7 @@ EXAMPLE_ROWS: tuple[tuple[Any, ...], ...] = (
     (2026, "INSPEKTORAT", "", "PNS", "Fungsional", "Auditor Ahli Muda (CONTOH)", 7, 3100000, 1200000, 900000, 700000, 300000, "TIDAK"),
     (2026, "PD_LAINNYA", "DINKES", "PNS", "Pelaksana", "Staf Administrasi (CONTOH)", 5, 2400000, 900000, 700000, 500000, 300000, "TIDAK"),
     (2026, "PD_LAINNYA", "", "PPPK", "PPPK", "Guru Ahli Pertama (CONTOH)", 7, 2600000, 1000000, 800000, 500000, 300000, "TIDAK"),
-    (2026, "PD_LAINNYA", "DINKES", "PNS", "Struktural", "Kepala Puskesmas ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Lampiran III (CONTOH)", 11, 1500000, 600000, 500000, 300000, 100000, "YA"),
+    (2026, "PD_LAINNYA", "DINKES", "PNS", "Struktural", "Kepala Puskesmas ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Lampiran III (CONTOH)", 11, 1500000, 600000, 500000, 300000, 100000, "YA"),
 )
 
 
@@ -326,34 +327,34 @@ def _write_guide_sheet(worksheet: Worksheet) -> None:
 
     lines: list[tuple[str, bool]] = [
         ("TEMPLATE MASTER TARIF TPP (master_tpp_tariffs)", True),
-        ("e-TPP ASN Pemerintah Kota Salatiga ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â SK Wali Kota No. 800.1.12/491/2025", False),
+        ("e-TPP ASN Pemerintah Kota Salatiga ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â SK Wali Kota No. 800.1.12/491/2025", False),
         ("", False),
         ("CARA PENGISIAN", True),
         ("1. Isi data pada sheet 'master_tpp_tariffs' (baris 1 = header, JANGAN diubah).", False),
-        ("2. Baris 2ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“6 adalah CONTOH (latar kuning) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â hapus atau timpa dengan data resmi SK 491/2025.", False),
+        ("2. Baris 2ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ6 adalah CONTOH (latar kuning) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â hapus atau timpa dengan data resmi SK 491/2025.", False),
         ("3. Satu baris = satu kombinasi tarif (tahun, kategori OPD, unit, jenis ASN, jenis jabatan, kelas).", False),
         ("4. Seluruh nominal Rupiah diisi ANGKA murni tanpa 'Rp', titik, atau koma pemisah ribuan.", False),
-        ("   Contoh benar: 5200000 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â contoh salah: Rp 5.200.000", False),
+        ("   Contoh benar: 5200000 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â contoh salah: Rp 5.200.000", False),
         ("5. Jangan menambah/mengubah urutan atau nama kolom.", False),
         ("6. Setelah selesai, simpan sebagai .xlsx lalu unggah melalui menu Import Master TPP.", False),
         ("", False),
         ("ATURAN NILAI", True),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Tahun            : 4 digit, contoh 2026.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Kategori OPD     : SETDA | INSPEKTORAT | PD_LAINNYA.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Unit ID          : kosongkan untuk tarif umum; isi kode OPD untuk override tarif khusus OPD.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Jenis ASN        : PNS | PPPK.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Jenis Jabatan    : Struktural | Fungsional | Pelaksana | PPPK.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Nama Jabatan     : diisi untuk jabatan khusus Lampiran III (Kepala Puskesmas, Korwil, dsb.).", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Kelas Jabatan    : bilangan bulat 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“99.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Basic TPP        : nominal >= 0 (wajib).", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Beban/Prestasi/Kondisi/Kelangkaan : nominal >= 0 (opsional, default 0).", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ TPP Tambahan     : YA (Lampiran III) | TIDAK (reguler).", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Tahun            : 4 digit, contoh 2026.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Kategori OPD     : SETDA | INSPEKTORAT | PD_LAINNYA.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Unit ID          : kosongkan untuk tarif umum; isi kode OPD untuk override tarif khusus OPD.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Jenis ASN        : PNS | PPPK.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Jenis Jabatan    : Struktural | Fungsional | Pelaksana | PPPK.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Nama Jabatan     : diisi untuk jabatan khusus Lampiran III (Kepala Puskesmas, Korwil, dsb.).", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Kelas Jabatan    : bilangan bulat 1ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ99.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Basic TPP        : nominal >= 0 (wajib).", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Beban/Prestasi/Kondisi/Kelangkaan : nominal >= 0 (opsional, default 0).", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ TPP Tambahan     : YA (Lampiran III) | TIDAK (reguler).", False),
         ("", False),
         ("CATATAN PENTING", True),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Database menyimpan presisi NUMERIC(15,2) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â hindari pembulatan manual.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Data TER PPh 21 (PP 58/2023) sudah tersedia terpisah dan TIDAK diisi di sini.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Baris dengan kolom wajib kosong atau di luar aturan akan ditolak saat import.", False),
-        ("ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Simpan berkas ini sebagai arsip dasar hukum tarif yang Anda gunakan.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Database menyimpan presisi NUMERIC(15,2) ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â hindari pembulatan manual.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Data TER PPh 21 (PP 58/2023) sudah tersedia terpisah dan TIDAK diisi di sini.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Baris dengan kolom wajib kosong atau di luar aturan akan ditolak saat import.", False),
+        ("ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢ Simpan berkas ini sebagai arsip dasar hukum tarif yang Anda gunakan.", False),
     ]
 
     for row_index, (text, is_heading) in enumerate(lines, start=1):
@@ -418,7 +419,7 @@ def generate_master_tpp_tariffs_template(output_dir: Path | str) -> Path:
     _write_guide_sheet(workbook.create_sheet(SHEET_GUIDE))
     _write_reference_sheet(workbook.create_sheet(SHEET_REFERENCE))
 
-    workbook.properties.title = "Template Master Tarif TPP ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â e-TPP ASN Salatiga"
+    workbook.properties.title = "Template Master Tarif TPP ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â e-TPP ASN Salatiga"
     workbook.properties.creator = "Teguh Prasetyo"
     workbook.properties.subject = "Master TPP Tariffs (SK 800.1.12/491/2025)"
     workbook.properties.description = (
@@ -458,6 +459,36 @@ def _to_decimal(value: Any) -> Decimal:
         raise ValueError("nilai boolean tidak valid untuk nominal")
 
     return Decimal(str(value).strip())
+
+
+def _to_date(value: Any) -> date:
+    """Konversi sel menjadi date (menerima date/datetime/ISO string)."""
+    if isinstance(value, datetime):
+        return value.date()
+
+    if isinstance(value, date):
+        return value
+
+    text = str(value).strip()
+
+    if not text:
+        raise ValueError("tanggal wajib diisi")
+
+    normalized = text[:10]
+
+    try:
+        return date.fromisoformat(normalized)
+    except ValueError as exc:
+        # Dukung format dd/mm/yyyy.
+        if "/" in normalized:
+            parts = normalized.split("/")
+
+            if len(parts) == 3:
+                day, month, year = (int(part) for part in parts)
+
+                return date(year, month, day)
+
+        raise ValueError("format tanggal harus YYYY-MM-DD") from exc
 
 
 def read_master_tpp_tariffs_rows(
@@ -787,6 +818,193 @@ def read_ptkp_rows(
                 str(record["status_kawin"]),
                 int(record["jumlah_tanggungan"]),
             )
+            rows.append(record)
+
+    return rows, errors
+# ======================================================================
+# Template Master Khusus PPh 21 Final
+# ======================================================================
+SPECIAL_FINAL_TEMPLATE_FILENAME = "master_special_final_tpp_template.xlsx"
+SHEET_SPECIAL_FINAL = "master_special_final_tpp"
+KATEGORI_FINAL_CHOICES = ("PLT_PLH_PJ", "TUBEL_BEASISWA", "PENUGASAN")
+
+SPECIAL_FINAL_COLUMNS: tuple[ColumnSpec, ...] = (
+    ColumnSpec(name="periode", label="Periode", kind="text", required=True, width=12,
+               note="Format YYYY-MM.", example="2026-11"),
+    ColumnSpec(name="unit_id", label="Unit ID", kind="text", required=True, width=16,
+               note="Kode OPD pembayar.", example="DINKES"),
+    ColumnSpec(name="kategori", label="Kategori", kind="choice", required=True, width=20,
+               note="PLT_PLH_PJ | TUBEL_BEASISWA | PENUGASAN.", example="PLT_PLH_PJ",
+               choices=KATEGORI_FINAL_CHOICES),
+    ColumnSpec(name="nip", label="NIP", kind="text", required=True, width=22,
+               note="NIP ASN.", example="198501012010011001"),
+    ColumnSpec(name="nama", label="Nama", kind="text", required=True, width=30,
+               note="Nama lengkap ASN.", example="Ahmad Fauzi (CONTOH)"),
+    ColumnSpec(name="jabatan_definitif", label="Jabatan Definitif", kind="text",
+               required=False, width=28, note="Jabatan definitif.", example="Analis"),
+    ColumnSpec(name="jabatan_dirangkap", label="Jabatan Dirangkap", kind="text",
+               required=False, width=28, note="Jabatan yang dirangkap.", example="Kepala Bidang"),
+    ColumnSpec(name="tgl_mulai", label="Tanggal Mulai", kind="date", required=False, width=14,
+               note="YYYY-MM-DD.", example="2026-11-01"),
+    ColumnSpec(name="tgl_selesai", label="Tanggal Selesai", kind="date", required=False, width=14,
+               note="YYYY-MM-DD.", example="2026-12-31"),
+    ColumnSpec(name="tpp_bk", label="TPP Beban Kerja", kind="decimal", required=False, width=18,
+               note="Nominal Beban Kerja.", example=1000000, number_format="#,##0.00"),
+    ColumnSpec(name="tpp_pk", label="TPP Prestasi Kerja", kind="decimal", required=False, width=18,
+               note="Nominal Prestasi Kerja.", example=900000, number_format="#,##0.00"),
+    ColumnSpec(name="tpp_kk", label="TPP Kondisi Kerja", kind="decimal", required=False, width=18,
+               note="Nominal Kondisi Kerja.", example=800000, number_format="#,##0.00"),
+    ColumnSpec(name="tpp_kp", label="TPP Kelangkaan Profesi", kind="decimal", required=False,
+               width=20, note="Nominal Kelangkaan Profesi.", example=700000,
+               number_format="#,##0.00"),
+    ColumnSpec(name="pot_nrb", label="Potongan NRB", kind="decimal", required=False, width=16,
+               note="Nominal potongan NRB.", example=100000, number_format="#,##0.00"),
+    ColumnSpec(name="tarif_pph_final", label="Tarif PPh Final (%)", kind="decimal",
+               required=False, width=20,
+               note="0–100; kosong = default kategori (PLT_PLH_PJ 20%).", example="20.00"),
+    ColumnSpec(name="nomor_rekening", label="Nomor Rekening", kind="text", required=False,
+               width=20, note="Nomor rekening bank.", example="1023045678"),
+    ColumnSpec(name="npwp", label="NPWP", kind="text", required=False, width=22,
+               note="NPWP (opsional).", example="09.123.456.7-503.000"),
+)
+
+SPECIAL_FINAL_EXAMPLE_ROWS: tuple[tuple[Any, ...], ...] = (
+    ("2026-11", "DINKES", "PLT_PLH_PJ", "198501012010011001", "Ahmad Fauzi (CONTOH)",
+     "Analis", "Kepala Bidang", "2026-11-01", "2026-12-31",
+     1000000, 900000, 800000, 700000, 100000, "20.00", "1023045678",
+     "09.123.456.7-503.000"),
+)
+
+
+def _write_special_final_guide(worksheet: Worksheet) -> None:
+    """Panduan pengisian template PPh Final."""
+    worksheet.column_dimensions["A"].width = 4
+    worksheet.column_dimensions["B"].width = 110
+    lines: list[tuple[str, bool]] = [
+        ("TEMPLATE MASTER KHUSUS PPh 21 FINAL (master_special_final_tpp)", True),
+        ("e-TPP ASN Pemerintah Kota Salatiga", False),
+        ("", False),
+        ("CARA PENGISIAN", True),
+        ("1. Isi data pada sheet 'master_special_final_tpp' (baris 1 = header, JANGAN diubah).", False),
+        ("2. Baris 2 adalah CONTOH - hapus atau timpa dengan data resmi.", False),
+        ("3. PPh Final dihitung otomatis: Tarif% x TPP Kriteria; TPP Diterima = Kriteria - NRB - PPh Final.", False),
+        ("4. Kategori: PLT_PLH_PJ (default 20%), TUBEL_BEASISWA, PENUGASAN.", False),
+        ("5. TUBEL_BEASISWA: bila seluruh TPP kriteria nol, sistem memakai 50% Basic Kelas 7.", False),
+        ("", False),
+        ("CATATAN", True),
+        ("- Tanggal format YYYY-MM-DD.", False),
+        ("- Nominal angka murni tanpa Rp/titik.", False),
+        ("- Satu NIP hanya satu baris per kategori per periode/OPD.", False),
+    ]
+    for row_index, (text, is_heading) in enumerate(lines, start=1):
+        cell = worksheet.cell(row=row_index, column=2, value=text)
+        cell.font = (
+            GUIDE_TITLE_FONT
+            if row_index == 1
+            else (GUIDE_HEADING_FONT if is_heading else BODY_FONT)
+        )
+
+
+def generate_special_final_template(output_dir: Path | str) -> Path:
+    """Buat file template PPh Final."""
+    directory = Path(output_dir).resolve()
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / SPECIAL_FINAL_TEMPLATE_FILENAME
+
+    workbook = Workbook()
+    data_sheet = workbook.active
+    data_sheet.title = SHEET_SPECIAL_FINAL
+    _write_data_sheet(data_sheet, SPECIAL_FINAL_COLUMNS, SPECIAL_FINAL_EXAMPLE_ROWS)
+    _write_special_final_guide(workbook.create_sheet(SHEET_GUIDE))
+
+    workbook.properties.title = "Template Master Khusus PPh 21 Final"
+    workbook.properties.creator = "Teguh Prasetyo"
+
+    workbook.save(target)
+    logger.info("Template PPh Final dibuat: %s", target)
+
+    return target
+
+
+def read_special_final_rows(
+    source: Path | str | bytes,
+) -> tuple[list[dict[str, Any]], list[RowValidationError]]:
+    """Baca & validasi template PPh Final."""
+    workbook = (
+        load_workbook(BytesIO(source), data_only=True, read_only=False)
+        if isinstance(source, bytes)
+        else load_workbook(Path(source), data_only=True, read_only=False)
+    )
+
+    if SHEET_SPECIAL_FINAL not in workbook.sheetnames:
+        raise ValueError(f"Sheet '{SHEET_SPECIAL_FINAL}' tidak ditemukan pada berkas.")
+
+    worksheet = workbook[SHEET_SPECIAL_FINAL]
+    errors: list[RowValidationError] = []
+    expected_headers = [column.label for column in SPECIAL_FINAL_COLUMNS]
+    actual_headers = [
+        worksheet.cell(row=1, column=index).value
+        for index in range(1, len(SPECIAL_FINAL_COLUMNS) + 1)
+    ]
+
+    if [str(header).strip() if header is not None else "" for header in actual_headers] != (
+        expected_headers
+    ):
+        raise ValueError(
+            "Header tidak sesuai template PPh Final. Kolom yang diharapkan: "
+            + ", ".join(expected_headers),
+        )
+
+    rows: list[dict[str, Any]] = []
+
+    for row_index in range(2, worksheet.max_row + 1):
+        values = [
+            worksheet.cell(row=row_index, column=index).value
+            for index in range(1, len(SPECIAL_FINAL_COLUMNS) + 1)
+        ]
+
+        if all(_empty(value) for value in values):
+            continue
+
+        record: dict[str, Any] = {}
+        row_has_error = False
+
+        for column, raw_value in zip(SPECIAL_FINAL_COLUMNS, values, strict=True):
+            try:
+                if _empty(raw_value):
+                    if column.required:
+                        raise ValueError("wajib diisi")
+                    record[column.name] = None
+                    continue
+
+                if column.kind == "int":
+                    parsed_int = _to_int(raw_value)
+                    if column.min_value and parsed_int < int(column.min_value):
+                        raise ValueError(f"minimal {column.min_value}")
+                    if column.max_value and parsed_int > int(column.max_value):
+                        raise ValueError(f"maksimal {column.max_value}")
+                    record[column.name] = parsed_int
+                elif column.kind == "decimal":
+                    parsed_decimal = _to_decimal(raw_value)
+                    if parsed_decimal < 0:
+                        raise ValueError("tidak boleh negatif")
+                    record[column.name] = parsed_decimal
+                elif column.kind == "date":
+                    record[column.name] = _to_date(raw_value)
+                elif column.kind == "choice":
+                    text = str(raw_value).strip().upper()
+                    if column.choices and text not in column.choices:
+                        raise ValueError(f"harus salah satu dari: {', '.join(column.choices)}")
+                    record[column.name] = text
+                else:
+                    record[column.name] = str(raw_value).strip()
+            except (ValueError, InvalidOperation) as exc:
+                row_has_error = True
+                errors.append(
+                    RowValidationError(row=row_index, column=column.label, message=str(exc)),
+                )
+
+        if not row_has_error:
             rows.append(record)
 
     return rows, errors

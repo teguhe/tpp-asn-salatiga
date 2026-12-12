@@ -75,6 +75,15 @@ Template siap-isi untuk master data tersedia di [`templates/`](templates):
 | :--- | :--- | :--- |
 | `master_tpp_tariffs_template.xlsx` | `master_tpp_tariffs`, `Petunjuk`, `Referensi` | 13 kolom tarif Basic & Besaran TPP + 5 baris contoh + dropdown validasi |
 | `master_ptkp_annual_template.xlsx` | `master_ptkp_annual`, `Petunjuk` | 5 kolom PTKP tahunan + 4 baris contoh (kategori TER diturunkan otomatis) |
+| `master_special_final_tpp_template.xlsx` | `master_special_final_tpp`, `Petunjuk` | 17 kolom PPh Final (Plt/Tubel/Penugasan) |
+| `master_salaries_template.xlsx` | `master_salaries`, `Petunjuk` | Gaji ASN (gaji pokok, tunjangan, bruto, PPh 21, BPJS) |
+| `master_performance_template.xlsx` | `master_performance_scores`, `Petunjuk` | Nilai kinerja 1–5 |
+| `master_leaves_template.xlsx` | `master_leaves`, `Petunjuk` | Cuti (CT/CS/CAP/CB/CM/CLTN) |
+| `master_disciplinary_template.xlsx` | `master_disciplinary_actions`, `Petunjuk` | Hukuman disiplin 1–3 |
+| `master_nrb_template.xlsx` | `master_nrb`, `Petunjuk` | Nilai Rataan Bulanan (%) |
+| `master_period_flags_template.xlsx` | `master_period_flags`, `Petunjuk` | 6 flag khusus ASN |
+
+**Modul import master:** `salaries`, `performance`, `leaves`, `disciplinary`, `nrb`, `period-flags` — endpoint `GET /api/v1/masters/{module}/template` & `POST /api/v1/masters/{module}/import` (upsert per key, validasi baris dengan pesan error detail).
 
 Buat ulang template (idempotent):
 
@@ -152,6 +161,14 @@ Integritas dijaga `tests/test_xlsx_template.py` (12 test).
 | GET | `/api/v1/monitoring/tpp` | Authenticated (Admin OPD: unit sendiri) |
 | GET | `/api/v1/monitoring/pph21` | Authenticated |
 | GET | `/api/v1/monitoring/bpjs` | Authenticated |
+| GET | `/api/v1/masters/special-final-tpp` | Authenticated (Admin OPD: unit sendiri) |
+| GET | `/api/v1/masters/special-final-tpp/template` | Authenticated (unduh `.xlsx`) |
+| POST | `/api/v1/masters/special-final-tpp` | Super Admin, Admin Utama, Admin Kota (`masters.special_final.write`) |
+| PUT/DELETE | `/api/v1/masters/special-final-tpp/{row_id}` | Super Admin, Admin Utama, Admin Kota |
+| POST | `/api/v1/masters/special-final-tpp/import` | Super Admin, Admin Utama, Admin Kota (upload `.xlsx`) |
+| POST | `/api/v1/masters/special-final-tpp/calculate` | Super Admin, Admin Utama, Admin Kota (hitung otomatis) |
+| GET | `/api/v1/masters/{module}/template` | Authenticated (template import master bulanan) |
+| POST | `/api/v1/masters/{module}/import` | Super Admin, Admin Utama, Admin Kota (`masters.import.write`) |
 | GET/POST | `/api/v1/settings/api-keys` | Baca: +Admin Kota/Audit · Buat: Super Admin & Admin Utama |
 | GET | `/api/v1/settings/api-keys/logs` | Super Admin, Admin Utama, Admin Kota, Audit |
 | POST | `/api/v1/settings/api-keys/{key_id}/revoke` | Super Admin & Admin Utama |

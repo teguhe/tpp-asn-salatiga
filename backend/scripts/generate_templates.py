@@ -13,10 +13,12 @@ import logging
 import sys
 from pathlib import Path
 
+from app.services.master_import import SPECS, build_template
 from app.services.xlsx_templates import (
     TEMPLATE_FILENAME,
     generate_master_tpp_tariffs_template,
     generate_ptkp_template,
+    generate_special_final_template,
 )
 
 logger = logging.getLogger("scripts.generate_templates")
@@ -44,12 +46,17 @@ def main(argv: list[str] | None = None) -> int:
     output_dir = Path(args.out)
     target = generate_master_tpp_tariffs_template(output_dir)
     ptkp_target = generate_ptkp_template(output_dir)
+    special_target = generate_special_final_template(output_dir)
+    master_targets = {module: build_template(module, output_dir) for module in sorted(SPECS)}
 
     print("=" * 64)
     print("Template berhasil dibuat")
-    print(f"  Tarif TPP : {target}")
-    print(f"  PTKP      : {ptkp_target}")
-    print(f"  Contoh    : {TEMPLATE_FILENAME} (5 baris contoh)")
+    print(f"  Tarif TPP      : {target}")
+    print(f"  PTKP           : {ptkp_target}")
+    print(f"  PPh Final (C.1): {special_target}")
+    for module, path in master_targets.items():
+        print(f"  Master {module:<13}: {path}")
+    print(f"  Contoh         : {TEMPLATE_FILENAME} (5 baris contoh)")
     print("=" * 64)
 
     return 0
