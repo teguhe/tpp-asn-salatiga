@@ -181,7 +181,7 @@ async def create_special_final(
         )
 
     data = payload.model_dump()
-    tarif = data["tarif_pph_final"] or default_tarif(payload.kategori)
+    tarif = data.pop("tarif_pph_final", None) or default_tarif(payload.kategori)
     kriteria, pph_final, diterima = compute_special_final(
         tpp_bk=data["tpp_bk"],
         tpp_pk=data["tpp_pk"],
