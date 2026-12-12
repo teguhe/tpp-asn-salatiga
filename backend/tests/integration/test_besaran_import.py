@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from app.models.system import MasterUnit
 from app.models.tpp_besaran import MasterTppBesaran
-from app.services.tpp_besaran_service import import_rows
+from app.services.tpp_besaran_service import import_rows, summary_besaran
 from app.services.xlsx_besaran import read_besaran_rows
 from sqlalchemy import select
 
@@ -82,3 +82,22 @@ class TestImportBesaranStruktural:
         ).scalar_one()
 
         assert refreshed.beban_kerja == 5_500_000
+
+    async def test_summary_besaran_menghitung_grand_total(self, db) -> None:
+        actor = SimpleNamespace(id=None)
+        rows, errors = read_besaran_rows(
+            CSV_STRUKTURAL.encode(),
+            jenis_jabatan="STRUKTURAL",
+            filename="sample_besaran.csv",
+        )
+        assert errors == []
+
+        await import_rows(db, rows=rows, actor=actor)  # type: ignore[arg-type]
+
+        summary = await summary_besaran(db, periode="2026-12")
+        struktural = next(item for item in summary if item.jenis_jabatan == "STRUKTURAL")
+
+        assert struktural.jumlah >= 2
+        # Baris kedua: 5.000.000 + 4.000.000 + 3.000.000 + 1.500.000.
+        assert struktural.total_beban_kerja >= 5_000_000
+        assert struktural.grand_total >= 13_500_000

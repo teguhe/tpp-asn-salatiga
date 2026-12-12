@@ -166,7 +166,7 @@ async def summary_besaran(db: AsyncSession, *, periode: str) -> list[TppBesaranS
     for row in rows:
         mapping = dict(zip(["jenis_jabatan", *columns], row, strict=True))  # noqa: C416
         grand_total = sum(
-            (Decimal(str(mapping[name])) for name in NOMINAL_FIELDS),
+            (Decimal(str(mapping[f"total_{name}"])) for name in NOMINAL_FIELDS),
             Decimal("0"),
         )
 
