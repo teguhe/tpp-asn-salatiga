@@ -134,6 +134,25 @@ Tambahan terbaru:
 | :--- | :--- |
 | `master_tpp_besaran` | Besaran TPP **bulanan** per OPD/unit/jabatan — 3 jenis jabatan (STRUKTURAL/FUNGSIONAL/PELAKSANA), 4 komponen reguler + 4 komponen tambahan |
 
+## Calculation Engine (`prd.md` §5.4)
+
+Modul murni (tanpa akses database) — presisi `Decimal`, siap dipanggil service pengajuan:
+
+| Modul | Isi |
+| :--- | :--- |
+| `app/services/tax_engine.py` | PTKP tahunan, kategori TER (A/B/C), lookup TER PP 58/2023, PPh 17 progresif UU HPP, `floor_rupiah`/`floor_ribuan`/`quantize_money` |
+| `app/services/calculation_engine.py` | Pagu 4 kriteria + TPP Tambahan, 80% (proteksi PPPK ganda), Cuti Sakit, selisih Jasa Pelayanan BLUD; KPT-PRK 70% & KPT-DK 30% (termasuk kehadiran < 50% → hanya DK, NRB, Hukdis); PPh 21 TER/Pasal 17 + kelebihan bayar; PPh Final Jaspel; BPJS 1%/4% + plafon; periode 13/14 (PPPK `n/12`, bebas BPJS, PPh DTP) |
+
+Contoh pemakaian:
+
+```python
+from app.services.calculation_engine import CalculationInput, calculate
+
+result = calculate(CalculationInput(...))
+result.total_tpp_diperhitungkan  # Decimal
+result.snapshot                  # dict JSON (disimpan ke pengajuan_detail.calc_snapshot)
+```
+
 ## Keamanan
 
 - **JWT HS256** dengan issuer + expiry; secret minimal 32 karakter.
